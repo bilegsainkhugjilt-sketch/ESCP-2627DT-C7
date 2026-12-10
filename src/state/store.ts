@@ -1,6 +1,6 @@
 // App state: one reducer, persisted in localStorage, with Reset demo (NFR-12).
 import { useEffect, useMemo, useReducer } from 'react';
-import { chargers, defaultScenario, drivers, jobs, trucks } from '../data/seedData';
+import { chargers, defaultScenario, drivers, jobs, rushJob, trucks } from '../data/seedData';
 import { applyReassign, approve, replan, type PlanContext } from '../logic/planner';
 import type { Assignment, Scenario } from '../types/domain';
 
@@ -23,7 +23,7 @@ export type Action =
   | { type: 'dismiss' }
   | { type: 'reset' };
 
-const STORAGE_KEY = 'voltlane-demo-v1';
+const STORAGE_KEY = 'voltlane-demo-v2';
 
 export const initialState: AppState = {
   page: 'fleet',
@@ -36,7 +36,7 @@ export const initialState: AppState = {
 export function contextFor(scenario: Scenario): PlanContext {
   return {
     trucks,
-    jobs,
+    jobs: scenario.rushOrder ? [...jobs, rushJob] : jobs,
     drivers,
     chargers: chargers.map((c) => (c.kind === 'public' ? { ...c, available: !scenario.chargerOutage } : c)),
     scenario,
@@ -77,7 +77,9 @@ export function reducer(state: AppState, action: Action): AppState {
 function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...initialState, ...JSON.parse(raw) } : initialState;
+    if (!raw) return initialState;
+    const saved = JSON.parse(raw) as Partial<AppState>;
+    return { ...initialState, ...saved, scenario: { ...defaultScenario, ...saved.scenario } };
   } catch {
     return initialState;
   }

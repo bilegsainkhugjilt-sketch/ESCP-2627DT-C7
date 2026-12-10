@@ -17,6 +17,9 @@ export const PUBLIC_PRICE_EUR_PER_KWH = 0.49;
 export const DIESEL_L_PER_100KM: Record<WeightClass, number> = { heavy: 27, medium: 18 };
 export const DIESEL_PRICE_EUR_PER_L = 1.45;
 
+/** ASSUMPTION: tailpipe CO₂ per litre of diesel burned (kg). Does not count making the fuel or the electricity. */
+export const DIESEL_CO2_KG_PER_L = 2.65;
+
 /** ASSUMPTION: energy model (architecture.md §7) */
 export const PAYLOAD_FACTOR_MAX_EXTRA = 0.2; // full load uses up to 20% more energy
 export const BREAK_MINUTES = 45; // Reg. 561/2006: 45-min break after 4.5 h driving (E-21)

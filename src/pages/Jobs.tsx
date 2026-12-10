@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, PageHead, StatusBadge } from '../components/ui';
 import type { PlanContext } from '../logic/planner';
 import { effectiveDistanceKm } from '../logic/range';
+import { rushJob } from '../data/seedData';
 import type { Assignment } from '../types/domain';
 
 type SortKey = 'distance' | 'window';
@@ -50,7 +51,7 @@ export function Jobs({ ctx, assignments, onGenerate }: { ctx: PlanContext; assig
               const km = effectiveDistanceKm(j, ctx.scenario);
               return (
                 <tr key={j.id}>
-                  <td className="id">{j.id}</td>
+                  <td className="id">{j.id}{j.id === rushJob.id && <span className="small" style={{ color: 'var(--color-warning)' }}> new</span>}</td>
                   <td>{j.route}</td>
                   <td>{km}{km !== j.distanceKm && <span className="small" style={{ color: 'var(--color-warning)' }}> (+detour)</span>}</td>
                   <td>{j.tollRoadKm}</td>

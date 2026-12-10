@@ -53,6 +53,31 @@ export function KpiTile({ value, label, sub, highlight = false }: { value: strin
   );
 }
 
+const TERMS: [string, string][] = [
+  ['Battery level', 'How full the battery is now, in percent.'],
+  ['Safety reserve', 'The last 15% of the battery. VoltLane never plans a job that would end below it.'],
+  ['Usable energy', 'The energy above the safety reserve: what the truck can really spend on jobs today.'],
+  ['Estimated range', 'How far the usable energy takes an empty truck at today\'s temperature. An estimate, not a promise.'],
+  ['Break charge', 'A 45-minute top-up at a public charger during the driver\'s legal break.'],
+  ['Electric share', 'The part of all fleet kilometres that electric trucks drive.'],
+  ['Proposed / approved', 'Proposed jobs are VoltLane\'s suggestion (hatched). Approved jobs are your decision (solid).'],
+];
+
+/** Short glossary (product.md §2.2). A native <details>, so it works with keyboard and screen readers. */
+export function Glossary({ terms }: { terms?: string[] }) {
+  const list = terms ? TERMS.filter(([t]) => terms.includes(t)) : TERMS;
+  return (
+    <details className="glossary">
+      <summary>What the terms mean</summary>
+      <dl>
+        {list.map(([term, text]) => (
+          <div key={term}><dt>{term}</dt><dd>{text}</dd></div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 export function PageHead({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
   return (
     <div className="page-head">

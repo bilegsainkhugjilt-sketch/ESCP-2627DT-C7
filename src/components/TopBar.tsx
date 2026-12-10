@@ -9,6 +9,8 @@ export function TopBar({ scenario, onReset }: { scenario: Scenario; onReset: () 
   const events = [
     scenario.delayedJobId && `Road closure on ${scenario.delayedJobId}`,
     scenario.chargerOutage && 'Public charger out of service',
+    scenario.rushOrder && 'New order J-09',
+    scenario.temperatureC <= -5 && 'Cold day',
   ].filter(Boolean) as string[];
   return (
     <header className="topbar">

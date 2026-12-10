@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { PlanBoard } from '../components/PlanBoard';
 import { RecommendationCard } from '../components/RecommendationCard';
 import { ReassignDialog } from '../components/ReassignDialog';
-import { Button, PageHead } from '../components/ui';
+import { Button, Glossary, PageHead } from '../components/ui';
 import { planSummary } from '../logic/kpis';
 import type { PlanContext } from '../logic/planner';
 import { effectiveDistanceKm } from '../logic/range';
@@ -76,6 +76,10 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
             onClick={() => dispatch({ type: 'scenario', patch: { delayedJobId: scenario.delayedJobId ? null : 'J-01' }, label: scenario.delayedJobId ? 'Road reopened' : 'Road closure on J-01 adds 40 km' })}
           >Road closure on J-01</Button>
           <Button
+            aria-pressed={scenario.rushOrder}
+            onClick={() => dispatch({ type: 'scenario', patch: { rushOrder: !scenario.rushOrder }, label: scenario.rushOrder ? 'New order J-09 withdrawn' : 'New order J-09 came in (46 km, 13:30–15:30)' })}
+          >New order J-09</Button>
+          <Button
             aria-pressed={scenario.chargerOutage}
             onClick={() => dispatch({ type: 'scenario', patch: { chargerOutage: !scenario.chargerOutage }, label: scenario.chargerOutage ? 'Public charger back in service' : 'Public charger out of service' })}
           >Charger outage</Button>
@@ -109,6 +113,7 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
         {settled.map((a) => row(a, false))}
       </section>
 
+      <Glossary terms={['Safety reserve', 'Usable energy', 'Break charge', 'Electric share', 'Proposed / approved']} />
       <p className="footnote">
         Energy figures come from a simple rule (distance × consumption, adjusted for load and temperature), not a validated range model. See the README for every assumption.
       </p>

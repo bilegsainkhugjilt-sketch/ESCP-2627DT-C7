@@ -151,7 +151,7 @@ function assignmentFrom(job: Job, ev: Evaluation, explanation: string): Assignme
 /** Plan all jobs that are not locked (FR-06, FR-07, FR-08). */
 export function planDay(ctx: PlanContext, locked: Assignment[] = []): Assignment[] {
   const days = newDays(ctx.trucks);
-  for (const a of byStartTime(locked, ctx)) {
+  for (const a of byStartTime(locked.filter((x) => ctx.jobs.some((j) => j.id === x.jobId)), ctx)) {
     const job = ctx.jobs.find((j) => j.id === a.jobId);
     const truck = ctx.trucks.find((t) => t.id === a.truckId);
     if (!job || !truck) continue;
@@ -203,7 +203,8 @@ export function planDay(ctx: PlanContext, locked: Assignment[] = []): Assignment
  * pass become new PROPOSALS that say what they replace — nothing changes without confirmation.
  */
 export function replan(previous: Assignment[], ctx: PlanContext): Assignment[] {
-  const settled = byStartTime(previous.filter((a) => a.status !== 'proposed' && a.truckId), ctx);
+  const known = (a: Assignment) => ctx.jobs.some((j) => j.id === a.jobId);
+  const settled = byStartTime(previous.filter((a) => a.status !== 'proposed' && a.truckId && known(a)), ctx);
   const days = newDays(ctx.trucks);
   const kept: Assignment[] = [];
   const broken = new Map<string, string>();

@@ -4,7 +4,7 @@ import { WEIGHT_CLASS_LABEL } from '../data/constants';
 import type { ChargingSession } from '../logic/charging';
 import type { TruckWeek } from '../logic/kpis';
 import type { PlanContext } from '../logic/planner';
-import { predictedRangeKm } from '../logic/range';
+import { predictedRangeKm, usableEnergyKWh } from '../logic/range';
 import type { Assignment, Truck } from '../types/domain';
 import { PowertrainTag, StatusBadge, truckStatusBadge } from './ui';
 
@@ -64,8 +64,8 @@ export function TruckPanel({ truck, ctx, assignments, sessions, week, onClose }:
         <div className="tp-battery">
           <BatteryDial soc={truck.socPercent!} reserve={truck.reservePercent!} />
           <dl className="tp-facts">
-            <div><dt>Range today</dt><dd>{range} km</dd></div>
-            <div><dt>Battery</dt><dd>{truck.batteryKWh} kWh</dd></div>
+            <div><dt>Estimated range</dt><dd>about {range} km</dd></div>
+            <div><dt>Usable energy</dt><dd>{Math.round(usableEnergyKWh(truck))} of {truck.batteryKWh} kWh</dd></div>
             <div><dt>Reserve kept</dt><dd>{truck.reservePercent}%</dd></div>
             <div><dt>Driver</dt><dd>{driver?.name}, until {driver?.shiftEnd}</dd></div>
           </dl>

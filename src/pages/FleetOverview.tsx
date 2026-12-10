@@ -1,14 +1,14 @@
 // A1 Fleet overview (US-01, FR-01–FR-03): the night depot in 3D, a detail panel per truck, and the table.
 import { Component, lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { TruckPanel } from '../components/TruckPanel';
-import { PageHead, PowertrainTag, RangeBar, truckStatusBadge } from '../components/ui';
+import { Glossary, PageHead, PowertrainTag, RangeBar, truckStatusBadge } from '../components/ui';
 import { WEIGHT_CLASS_LABEL } from '../data/constants';
 import { TODAY_SHORT } from '../data/seedData';
 import { history } from '../data/seedHistory';
 import { buildChargingSchedule } from '../logic/charging';
 import { weeklyReport } from '../logic/kpis';
 import type { PlanContext } from '../logic/planner';
-import { predictedRangeKm } from '../logic/range';
+import { predictedRangeKm, usableEnergyKWh } from '../logic/range';
 import type { Assignment } from '../types/domain';
 
 const DepotYard3D = lazy(() => import('../components/DepotYard3D'));
@@ -63,7 +63,7 @@ export function FleetOverview({ ctx, assignments }: { ctx: PlanContext; assignme
               <p>Neon outlines are electric trucks plugged in at their chargers. Grey outlines are diesel.</p>
               <dl className="tp-facts tp-facts-wide">
                 <div><dt>Charged on average</dt><dd>{Math.round(electric.reduce((s, t) => s + (t.socPercent ?? 0), 0) / electric.length)}%</dd></div>
-                <div><dt>Electric range tonight</dt><dd>{Math.round(electric.reduce((s, t) => s + predictedRangeKm(t, ctx.scenario), 0))} km</dd></div>
+                <div><dt>Estimated electric range</dt><dd>{Math.round(electric.reduce((s, t) => s + predictedRangeKm(t, ctx.scenario), 0))} km</dd></div>
                 <div><dt>Jobs planned</dt><dd>{assignments.filter((a) => a.truckId).length} of {ctx.jobs.length}</dd></div>
               </dl>
               <p className="muted">Select a truck to see its battery, today's jobs, charging and week.</p>
@@ -97,7 +97,8 @@ export function FleetOverview({ ctx, assignments }: { ctx: PlanContext; assignme
               <th scope="col">Powertrain</th>
               <th scope="col">Weight class</th>
               <th scope="col">Capacity</th>
-              <th scope="col">Battery / predicted range</th>
+              <th scope="col">Battery and estimated range</th>
+              <th scope="col">Usable energy</th>
               <th scope="col">Status</th>
               <th scope="col">Jobs today</th>
             </tr>
@@ -118,6 +119,7 @@ export function FleetOverview({ ctx, assignments }: { ctx: PlanContext; assignme
                       ? <RangeBar socPercent={t.socPercent!} reservePercent={t.reservePercent!} rangeKm={range} low={t.socPercent! < 40} />
                       : <span className="muted">—</span>}
                   </td>
+                  <td>{t.powertrain === 'electric' ? `${Math.round(usableEnergyKWh(t))} kWh above reserve` : <span className="muted">—</span>}</td>
                   <td>{truckStatusBadge(t.status)}</td>
                   <td>{jobs.length ? jobs.join(', ') : <span className="muted">none</span>}</td>
                 </tr>
@@ -126,6 +128,7 @@ export function FleetOverview({ ctx, assignments }: { ctx: PlanContext; assignme
           </tbody>
         </table>
       </div>
+      <Glossary terms={['Battery level', 'Safety reserve', 'Usable energy', 'Estimated range']} />
       <p className="footnote">
         Range is an estimate for an empty truck at {ctx.scenario.temperatureC} °C, counting only the charge above the 15% safety reserve. Heavier loads and colder weather shorten it. All trucks and figures are fictional. 3D truck models: Kenney Car Kit (CC0).
       </p>

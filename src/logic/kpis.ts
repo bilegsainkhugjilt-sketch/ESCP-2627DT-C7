@@ -1,7 +1,7 @@
-// KPI calculator (US-08, FR-19–FR-21). Works only from approved assignments and history — never
+// KPI calculator (US-08, FR-19–FR-21, FR-24). Works only from approved assignments and history — never
 // invents live results. All figures are estimates based on fictional data (NFR-08).
 import {
-  DEPOT_PRICE_EUR_PER_KWH, DIESEL_L_PER_100KM, DIESEL_PRICE_EUR_PER_L, DIESEL_TOLL_EUR_PER_KM, PUBLIC_PRICE_EUR_PER_KWH,
+  DEPOT_PRICE_EUR_PER_KWH, DIESEL_CO2_KG_PER_L, DIESEL_L_PER_100KM, DIESEL_PRICE_EUR_PER_L, DIESEL_TOLL_EUR_PER_KM, PUBLIC_PRICE_EUR_PER_KWH,
 } from '../data/constants';
 import type { Assignment, HistoryDay, Truck } from '../types/domain';
 import type { PlanContext } from './planner';
@@ -47,6 +47,8 @@ export interface WeeklyReport {
   electricShare: number;
   tollSavedEur: number;
   energySavedEur: number;
+  /** tailpipe CO₂ a diesel truck of the same class would have emitted on the electric km (FR-24) */
+  co2AvoidedKg: number;
   perTruck: TruckWeek[];
   days: string[];
 }
@@ -63,6 +65,8 @@ export function weeklyReport(history: HistoryDay[], assignments: Assignment[], c
   let fleetKm = 0;
   let tollSaved = 0;
   let energySaved = 0;
+  let co2Avoided = 0;
+  const co2PerKm = (truck: Truck) => (DIESEL_L_PER_100KM[truck.weightClass] / 100) * DIESEL_CO2_KG_PER_L;
   const driven = new Map<string, number>();
   const possible = new Map<string, number>();
 
@@ -75,13 +79,13 @@ export function weeklyReport(history: HistoryDay[], assignments: Assignment[], c
       tollSaved += row.tollKm * DIESEL_TOLL_EUR_PER_KM[truck.weightClass];
       const kWh = row.km * (truck.efficiencyKWhPerKm ?? 1);
       energySaved += row.km * dieselCostPerKm(truck) - kWh * DEPOT_PRICE_EUR_PER_KWH;
+      co2Avoided += row.km * co2PerKm(truck);
       driven.set(truck.id, (driven.get(truck.id) ?? 0) + row.km);
       possible.set(truck.id, (possible.get(truck.id) ?? 0) + (row.possibleKm ?? row.km));
     }
   }
 
   // today: only what the dispatcher approved
-  const todayUsed = new Set<string>();
   for (const a of settled) {
     const job = ctx.jobs.find((j) => j.id === a.jobId)!;
     const truck = ctx.trucks.find((t) => t.id === a.truckId)!;
@@ -93,8 +97,8 @@ export function weeklyReport(history: HistoryDay[], assignments: Assignment[], c
     const kWh = energyNeededKWh(job, truck, ctx.scenario);
     const publicKWh = Math.min(kWh, a.breakCharge?.energyKWh ?? 0);
     energySaved += km * dieselCostPerKm(truck) - (publicKWh * PUBLIC_PRICE_EUR_PER_KWH + (kWh - publicKWh) * DEPOT_PRICE_EUR_PER_KWH);
+    co2Avoided += km * co2PerKm(truck);
     driven.set(truck.id, (driven.get(truck.id) ?? 0) + km);
-    todayUsed.add(truck.id);
   }
   if (settled.length > 0) {
     for (const t of electricTrucks) {
@@ -114,6 +118,7 @@ export function weeklyReport(history: HistoryDay[], assignments: Assignment[], c
     electricShare: fleetKm ? electricKm / fleetKm : 0,
     tollSavedEur: Math.round(tollSaved),
     energySavedEur: Math.round(energySaved),
+    co2AvoidedKg: Math.round(co2Avoided),
     perTruck,
     days: [...history.map((h) => h.date), ...(settled.length ? [`${todayLabel} (approved so far)`] : [])],
   };

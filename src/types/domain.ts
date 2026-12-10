@@ -91,6 +91,8 @@ export interface Scenario {
   /** job id that has a road closure / detour */
   delayedJobId: string | null;
   chargerOutage: boolean;
+  /** a new order (J-09) comes in during the day (UN-05, FR-17) */
+  rushOrder: boolean;
 }
 
 export interface HistoryDay {

@@ -1,6 +1,6 @@
-// A5 Weekly report for the head of operations (US-08, FR-19–FR-21, NFR-08).
+// A5 Weekly report for the head of operations (US-08, FR-19–FR-21, FR-24, NFR-08).
 // Leads with one plain statement, then three supporting figures, then each truck's use.
-import { PageHead } from '../components/ui';
+import { Glossary, PageHead } from '../components/ui';
 import { TODAY_SHORT } from '../data/seedData';
 import { history } from '../data/seedHistory';
 import { weeklyReport } from '../logic/kpis';
@@ -26,6 +26,7 @@ export function WeeklyReport({ ctx, assignments }: { ctx: PlanContext; assignmen
         <div><b>{km(r.electricKm)}</b><span>driven electric, of {km(r.fleetKm)} in total</span></div>
         <div><b>{eur(r.tollSavedEur)}</b><span>truck toll not paid (estimate)</span></div>
         <div><b>{eur(r.energySavedEur)}</b><span>saved on energy compared with diesel (estimate)</span></div>
+        <div><b>{(r.co2AvoidedKg / 1000).toFixed(1)} t</b><span>tailpipe CO₂ avoided (estimate)</span></div>
       </div>
 
       <section className="panel" aria-labelledby="use-title">
@@ -50,8 +51,9 @@ export function WeeklyReport({ ctx, assignments }: { ctx: PlanContext; assignmen
         })}
       </section>
 
+      <Glossary terms={['Electric share', 'Usable energy', 'Estimated range']} />
       <p className="footnote">
-        Today counts only jobs you approved. Toll = electric toll-road km × the diesel rate for that weight class (34.8 ct/km over 18 t, 17.8 ct/km for 7.5–12 t); e-trucks pay no German toll until 30 June 2031. Energy compares depot power at 0.24 €/kWh and public charging at 0.49 €/kWh with diesel at an assumed 27 or 18 litres per 100 km and 1.45 €/litre. Possible km = what each battery allowed that day.
+        Today counts only jobs you approved. Toll = electric toll-road km × the diesel rate for that weight class (34.8 ct/km over 18 t, 17.8 ct/km for 7.5–12 t); e-trucks pay no German toll until 30 June 2031. Energy compares depot power at 0.24 €/kWh and public charging at 0.49 €/kWh with diesel at an assumed 27 or 18 litres per 100 km and 1.45 €/litre. CO₂ = the litres of diesel a truck of the same class would have burned on those kilometres × an assumed 2.65 kg CO₂ per litre (tailpipe only; making the electricity is not counted). Possible km = what each battery allowed that day.
       </p>
     </>
   );

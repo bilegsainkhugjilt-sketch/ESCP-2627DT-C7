@@ -26,6 +26,11 @@ export const jobs: Job[] = [
   { id: 'J-08', customer: 'Customer Hotel', route: 'Dortmund → Lünen → Dortmund', distanceKm: 58, tollRoadKm: 30, payloadKg: 7600, stops: 2, windowStart: '15:30', windowEnd: '17:00' },
 ];
 
+/** A new order that arrives during the day when the dispatcher tests "New order" (UN-05, FR-17, E-19). */
+export const rushJob: Job = {
+  id: 'J-09', customer: 'Customer India', route: 'Dortmund → Schwerte → Dortmund', distanceKm: 46, tollRoadKm: 20, payloadKg: 3000, stops: 1, windowStart: '13:30', windowEnd: '15:30',
+};
+
 export const drivers: Driver[] = [
   { id: 'DR-1', name: 'Driver 1', shiftStart: '06:00', shiftEnd: '17:30' },
   { id: 'DR-2', name: 'Driver 2', shiftStart: '06:00', shiftEnd: '17:30' },
@@ -41,4 +46,4 @@ export const chargers: Charger[] = [
   { id: 'CH-P', name: 'Public truck hub A1 (fictional)', kind: 'public', powerKw: 120, pricePerKWh: 0.49, available: true },
 ];
 
-export const defaultScenario: Scenario = { temperatureC: 4, delayedJobId: null, chargerOutage: false };
+export const defaultScenario: Scenario = { temperatureC: 4, delayedJobId: null, chargerOutage: false, rushOrder: false };
