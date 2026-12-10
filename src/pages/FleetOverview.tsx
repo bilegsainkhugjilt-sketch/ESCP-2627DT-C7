@@ -130,7 +130,7 @@ export function FleetOverview({ ctx, assignments }: { ctx: PlanContext; assignme
       </div>
       <Glossary terms={['Battery level', 'Safety reserve', 'Usable energy', 'Estimated range']} />
       <p className="footnote">
-        Range is an estimate for an empty truck at {ctx.scenario.temperatureC} °C, counting only the charge above the 15% safety reserve. Heavier loads and colder weather shorten it. All trucks and figures are fictional. 3D truck models: Kenney Car Kit (CC0).
+        Range is an estimate for an empty truck at {ctx.scenario.temperatureC} °C, counting only the charge above the 15% safety reserve. Heavier loads and colder weather shorten it. All trucks and figures are fictional. The tractor-trailers are drawn in code; the medium truck model is from the Kenney Car Kit (CC0).
       </p>
     </>
   );

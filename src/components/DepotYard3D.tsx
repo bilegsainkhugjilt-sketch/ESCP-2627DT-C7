@@ -1,5 +1,6 @@
 // A1 night depot: the fleet as 3D trucks parked in their bays (US-01, FR-01–FR-03).
-// Models: Kenney Car Kit (CC0, www.kenney.nl), bundled into the app as data URLs — no network (NFR-09).
+// Heavy trucks are tractor-trailers built in code (heavyTruck.ts). Medium trucks use the delivery truck from
+// the Kenney Car Kit (CC0, www.kenney.nl), bundled into the app as a data URL — no network (NFR-09).
 // Colours come from the CSS tokens at runtime, so the 3D scene follows design.md like the rest of the app.
 import { Grid, OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -9,17 +10,9 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Truck } from '../types/domain';
-import deliveryFlat from '../assets/models/delivery-flat.glb?inline';
 import delivery from '../assets/models/delivery.glb?inline';
-import heavyRigid from '../assets/models/garbage-truck.glb?inline';
+import { buildTractorTrailer, HEAVY_TRUCK_LENGTH } from './heavyTruck';
 
-
-const MODEL = {
-  heavyEv: heavyRigid,
-  mediumEv: delivery,
-  heavyDiesel: deliveryFlat,
-  mediumDiesel: deliveryFlat,
-};
 // Parse the inlined GLB bytes directly: no fetch() at all, so it also works under the
 // strict content security policy of the hosted prototype (NFR-09).
 const loader = new GLTFLoader();
@@ -35,7 +28,7 @@ function loadModel(dataUrl: string): Promise<GLTF> {
   }
   return p;
 }
-Object.values(MODEL).forEach((m) => { void loadModel(m); });
+void loadModel(delivery);
 
 function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -54,10 +47,13 @@ function useTokens() {
 }
 
 const SPACING = 2.75;
-const YAW = 0.42;
 export function bayPosition(index: number, count: number): [number, number, number] {
   const x = (index - (count - 1) / 2) * SPACING;
   return [x, 0, -x * x * 0.06]; // shallow arc, like bays around a yard
+}
+/** Each bay is turned towards the middle of the yard, so the outer trucks show their side. */
+export function bayYaw(index: number, count: number): number {
+  return -bayPosition(index, count)[0] * 0.07;
 }
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,14 +63,14 @@ function TruckModel({ truck, index, count, selected, onSelect, colors }: {
   onSelect: (id: string) => void; colors: ReturnType<typeof useTokens>;
 }) {
   const ev = truck.powertrain === 'electric';
-  const url = truck.weightClass === 'heavy' ? (ev ? MODEL.heavyEv : MODEL.heavyDiesel) : (ev ? MODEL.mediumEv : MODEL.mediumDiesel);
-  const { scene } = use(loadModel(url));
+  const heavy = truck.weightClass === 'heavy';
+  const gltf = heavy ? null : use(loadModel(delivery));
   const [hover, setHover] = useState(false);
   const pos = bayPosition(index, count);
 
   // Own copy of the model with night-depot materials and neon outlines.
   const { object, wheels, edgeMat } = useMemo(() => {
-    const obj = scene.clone(true);
+    const obj = gltf ? gltf.scene.clone(true) : buildTractorTrailer(ev);
     const body = new THREE.MeshStandardMaterial({ color: colors.raised, metalness: 0.55, roughness: 0.38 });
     const tyre = new THREE.MeshStandardMaterial({ color: colors.bg, metalness: 0.2, roughness: 0.8 });
     const edge = new THREE.LineBasicMaterial({ color: ev ? colors.neon : colors.strong, toneMapped: false, transparent: true, opacity: ev ? 0.9 : 0.7 });
@@ -83,21 +79,21 @@ function TruckModel({ truck, index, count, selected, onSelect, colors }: {
       if (o.name.startsWith('wheel')) wheelNodes.push(o);
       if ((o as THREE.Mesh).isMesh) {
         const mesh = o as THREE.Mesh;
-        const isWheel = mesh.name.startsWith('wheel') || mesh.parent?.name.startsWith('wheel');
+        const isWheel = mesh.name.startsWith('wheel') || mesh.parent?.name.startsWith('wheel') || mesh.name === 'windscreen';
         mesh.material = isWheel ? tyre : body;
         mesh.castShadow = true;
         mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), edge));
       }
     });
-    // normalise size: heavy trucks 3.3 long, medium 2.6
+    // normalise size: tractor-trailers 3.8 long, medium trucks 2.5
     const box = new THREE.Box3().setFromObject(obj);
     const size = box.getSize(new THREE.Vector3());
-    const s = (truck.weightClass === 'heavy' ? 3.3 : 2.6) / Math.max(size.x, size.z);
+    const s = (heavy ? HEAVY_TRUCK_LENGTH : 2.5) / Math.max(size.x, size.z);
     obj.scale.setScalar(s);
     const box2 = new THREE.Box3().setFromObject(obj);
     obj.position.y = -box2.min.y;
     return { object: obj, wheels: wheelNodes, edgeMat: edge };
-  }, [scene, colors, ev, truck.weightClass]);
+  }, [gltf, colors, ev, heavy]);
 
   const ring = useRef<THREE.Mesh>(null);
   useFrame((state, dt) => {
@@ -113,36 +109,31 @@ function TruckModel({ truck, index, count, selected, onSelect, colors }: {
   });
 
   return (
-    <group position={pos}>
+    <group position={pos} rotation-y={bayYaw(index, count)}>
       {/* bay markings: neon for e-truck bays with a charger, grey for diesel */}
-      <mesh rotation-x={-Math.PI / 2} position={[-1.375, 0.005, 0]}>
-        <planeGeometry args={[0.05, 4]} />
-        <meshBasicMaterial color={ev ? colors.neon : colors.strong} toneMapped={false} transparent opacity={ev ? 0.55 : 0.35} />
-      </mesh>
-      {index === count - 1 && (
-        <mesh rotation-x={-Math.PI / 2} position={[1.375, 0.005, 0]}>
-          <planeGeometry args={[0.05, 4]} />
-          <meshBasicMaterial color={colors.strong} toneMapped={false} transparent opacity={0.35} />
+      {[-0.9, 0.9].map((x) => (
+        <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.005, 0]}>
+          <planeGeometry args={[0.05, heavy ? 4.6 : 3.4]} />
+          <meshBasicMaterial color={ev ? colors.neon : colors.strong} toneMapped={false} transparent opacity={ev ? 0.5 : 0.35} />
         </mesh>
-      )}
+      ))}
       {ev && (
-        <group position={[-1.05, 0, -1.7]}>
-          <mesh position={[0, 0.7, 0]} castShadow>
-            <boxGeometry args={[0.32, 1.4, 0.24]} />
+        <group position={[-0.98, 0, heavy ? 1.25 : 0.8]}>
+          <mesh position={[0, 0.5, 0]} castShadow>
+            <boxGeometry args={[0.2, 1.0, 0.2]} />
             <meshStandardMaterial color={colors.surface} metalness={0.4} roughness={0.5} />
           </mesh>
-          <mesh position={[0, 0.95, 0.125]}>
-            <planeGeometry args={[0.16, 0.5]} />
+          <mesh position={[0, 0.68, 0.105]}>
+            <planeGeometry args={[0.1, 0.4]} />
             <meshBasicMaterial color={colors.neon} toneMapped={false} />
           </mesh>
         </group>
       )}
       <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.01, 0]}>
-        <ringGeometry args={[1.75, 1.85, 64]} />
+        <ringGeometry args={heavy ? [2.3, 2.4, 72] : [1.75, 1.85, 64]} />
         <meshBasicMaterial color={ev ? colors.neon : colors.text} toneMapped={false} transparent opacity={0.9} />
       </mesh>
       <group
-        rotation-y={YAW}
         onClick={(e) => { e.stopPropagation(); onSelect(truck.id); }}
         onPointerOver={(e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { setHover(false); document.body.style.cursor = ''; }}
@@ -162,7 +153,7 @@ function TagProjector({ trucks, tags }: { trucks: Truck[]; tags: RefObject<(HTML
       const el = tags.current[i];
       if (!el) return;
       const [x, , z] = bayPosition(i, trucks.length);
-      v.set(x, t.weightClass === 'heavy' ? 2.6 : 2.2, z).project(camera);
+      v.set(x, t.weightClass === 'heavy' ? 2.25 : 1.95, z).project(camera);
       const visible = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       el.style.opacity = visible ? '1' : '0';
       el.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
@@ -171,12 +162,12 @@ function TagProjector({ trucks, tags }: { trucks: Truck[]; tags: RefObject<(HTML
   return null;
 }
 
-const HOME_TARGET = new THREE.Vector3(0, 0.9, -1.6);
-const HOME_CAM = new THREE.Vector3(0, 3.1, 14.2);
+const HOME_TARGET = new THREE.Vector3(0, 0.8, -1.8);
+const HOME_CAM = new THREE.Vector3(0, 3.9, 13.2);
 
 // Camera: flies to the selected truck; a swipe (trackpad) or scroll (mouse wheel) slides
 // sideways along the row of bays; pinch (or Ctrl + scroll) zooms. Drag still orbits.
-function CameraRig({ focus, count }: { focus: [number, number, number] | null; count: number }) {
+function CameraRig({ focus, yaw, count }: { focus: [number, number, number] | null; yaw: number; count: number }) {
   const { camera, controls, gl } = useThree();
   const flying = useRef(true);
   const panGoal = useRef(0);
@@ -184,8 +175,10 @@ function CameraRig({ focus, count }: { focus: [number, number, number] | null; c
   const goal = useMemo(() => {
     if (!focus) return { target: HOME_TARGET, cam: HOME_CAM };
     const t = new THREE.Vector3(focus[0], 0.9, focus[2]);
-    return { target: t, cam: new THREE.Vector3(focus[0] + 2.8, 2.7, focus[2] + 5.4) };
-  }, [focus]);
+    // three-quarter view from the outer side of the yard, so no neighbour stands in the way
+    const angle = yaw + (focus[0] <= 0 ? -0.8 : 0.8);
+    return { target: t, cam: new THREE.Vector3(focus[0] + Math.sin(angle) * 6.6, 2.5, focus[2] + Math.cos(angle) * 6.6) };
+  }, [focus, yaw]);
 
   useEffect(() => { flying.current = true; }, [goal]);
   useEffect(() => {
@@ -313,7 +306,7 @@ export default function DepotYard3D({ trucks, selectedId, onSelect }: {
         maxPolarAngle={1.38}
         enableDamping
       />
-      <CameraRig focus={focus} count={trucks.length} />
+      <CameraRig focus={focus} yaw={index >= 0 ? bayYaw(index, trucks.length) : 0} count={trucks.length} />
       <EffectComposer multisampling={4}>
         <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.55} luminanceSmoothing={0.2} />
         <Vignette eskil={false} offset={0.25} darkness={0.75} />

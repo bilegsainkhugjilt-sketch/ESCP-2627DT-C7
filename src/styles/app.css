@@ -376,3 +376,4 @@ tr.selected td { background: var(--color-action-tint); }
 .can li span { color: var(--color-charge); font-weight: var(--font-weight-bold); margin-right: var(--space-1); }
 .can li.cannot { color: var(--color-text-muted); }
 .can li.cannot span { color: var(--color-danger); }
+.tp-facts dt, .tp-facts dd { white-space: nowrap; }
