@@ -8,7 +8,7 @@ import type { Assignment } from '../types/domain';
 
 type SortKey = 'distance' | 'window';
 
-export function Jobs({ ctx, assignments, onGenerate }: { ctx: PlanContext; assignments: Assignment[]; onGenerate: () => void }) {
+export function Jobs({ ctx, assignments, onGenerate }: { ctx: PlanContext; assignments: Assignment[]; onGenerate?: () => void }) {
   const [sort, setSort] = useState<SortKey>('distance');
   const rows = [...ctx.jobs].sort((a, b) =>
     sort === 'distance'
@@ -26,7 +26,7 @@ export function Jobs({ ctx, assignments, onGenerate }: { ctx: PlanContext; assig
           <>
             <Button aria-pressed={sort === 'distance'} onClick={() => setSort('distance')}>Longest first</Button>
             <Button aria-pressed={sort === 'window'} onClick={() => setSort('window')}>Earliest first</Button>
-            <Button variant="primary" onClick={onGenerate}>{assignments.length ? 'Re-plan open jobs' : 'Generate plan'}</Button>
+            {onGenerate && <Button variant="primary" onClick={onGenerate}>{assignments.length ? 'Re-plan open jobs' : 'Generate plan'}</Button>}
           </>
         }
       />

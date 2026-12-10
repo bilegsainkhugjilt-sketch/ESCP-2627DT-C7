@@ -1,10 +1,16 @@
 // App state: one reducer, persisted in localStorage, with Reset demo (NFR-12).
+// Also holds who is signed in and each user's preferences (US-09, US-10); role rules are enforced here (FR-27).
 import { useEffect, useMemo, useReducer } from 'react';
 import { chargers, defaultScenario, drivers, jobs, rushJob, trucks } from '../data/seedData';
+import { userById } from '../data/users';
+import { can } from '../logic/auth';
 import { applyReassign, approve, replan, type PlanContext } from '../logic/planner';
 import type { Assignment, Scenario } from '../types/domain';
 
-export type PageId = 'fleet' | 'jobs' | 'plan' | 'charging' | 'report';
+export type PageId = 'fleet' | 'jobs' | 'plan' | 'charging' | 'report' | 'profile';
+
+/** What a user may change about their own account (FR-28). */
+export interface Prefs { displayName?: string; startPage?: PageId }
 
 export interface AppState {
   page: PageId;
@@ -12,6 +18,9 @@ export interface AppState {
   assignments: Assignment[];
   planGenerated: boolean;
   notice: string | null;
+  /** signed-in demo account, or null on the sign-in screen (US-09) */
+  userId: string | null;
+  prefs: Record<string, Prefs>;
 }
 
 export type Action =
@@ -21,6 +30,9 @@ export type Action =
   | { type: 'reassign'; jobId: string; truckId: string }
   | { type: 'scenario'; patch: Partial<Scenario>; label: string }
   | { type: 'dismiss' }
+  | { type: 'login'; userId: string }
+  | { type: 'logout' }
+  | { type: 'prefs'; patch: Prefs }
   | { type: 'reset' };
 
 const STORAGE_KEY = 'voltlane-demo-v2';
@@ -31,6 +43,8 @@ export const initialState: AppState = {
   assignments: [],
   planGenerated: false,
   notice: null,
+  userId: null,
+  prefs: {},
 };
 
 export function contextFor(scenario: Scenario): PlanContext {
@@ -43,8 +57,26 @@ export function contextFor(scenario: Scenario): PlanContext {
   };
 }
 
+const PLAN_ACTIONS = ['generate', 'approve', 'reassign'];
+
 export function reducer(state: AppState, action: Action): AppState {
+  // Role rules (FR-27): only a dispatcher changes the plan or runs tests. Checked here as well as in the UI.
+  const role = userById(state.userId)?.role;
+  if (PLAN_ACTIONS.includes(action.type) && !can(role, 'plan')) return state;
+  if ((action.type === 'scenario' || action.type === 'reset') && !can(role, 'test-disruptions')) return state;
+
   switch (action.type) {
+    case 'login': {
+      const user = userById(action.userId);
+      if (!user) return state;
+      const start = state.prefs[user.id]?.startPage ?? (user.role === 'operations' ? 'report' : 'fleet');
+      return { ...state, userId: user.id, page: start };
+    }
+    case 'logout':
+      return { ...state, userId: null, page: 'fleet' };
+    case 'prefs':
+      if (!state.userId) return state;
+      return { ...state, prefs: { ...state.prefs, [state.userId]: { ...state.prefs[state.userId], ...action.patch } } };
     case 'navigate':
       return { ...state, page: action.page };
     case 'generate': {
@@ -52,10 +84,21 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, assignments: replan(state.assignments, ctx), planGenerated: true, page: 'plan', notice: null };
     }
     case 'approve':
-      return { ...state, assignments: approve(state.assignments, action.jobIds), notice: null };
+      return {
+        ...state,
+        notice: null,
+        // record who decided (FR-30)
+        assignments: approve(state.assignments, action.jobIds).map((a) =>
+          action.jobIds.includes(a.jobId) && a.status === 'approved' && !a.decidedBy ? { ...a, decidedBy: state.userId ?? undefined } : a),
+      };
     case 'reassign': {
       const ctx = contextFor(state.scenario);
-      return { ...state, assignments: applyReassign(state.assignments, action.jobId, action.truckId, ctx), notice: null };
+      return {
+        ...state,
+        notice: null,
+        assignments: applyReassign(state.assignments, action.jobId, action.truckId, ctx).map((a) =>
+          a.jobId === action.jobId ? { ...a, decidedBy: state.userId ?? undefined } : a),
+      };
     }
     case 'scenario': {
       const scenario = { ...state.scenario, ...action.patch };
@@ -70,7 +113,8 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'dismiss':
       return { ...state, notice: null };
     case 'reset':
-      return { ...initialState };
+      // restores the demo data; the user stays signed in and keeps their preferences
+      return { ...initialState, userId: state.userId, prefs: state.prefs };
   }
 }
 

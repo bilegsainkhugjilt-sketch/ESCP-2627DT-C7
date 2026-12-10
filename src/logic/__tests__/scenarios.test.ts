@@ -1,11 +1,13 @@
 // Tests for disruptions, charging rules, KPIs and app state
-// (US-06–US-08; FR-14–FR-21, FR-24; NFR-03, NFR-06, NFR-07, NFR-08, NFR-12).
+// (US-06–US-10; FR-14–FR-21, FR-24–FR-30; NFR-03, NFR-06, NFR-07, NFR-08, NFR-12).
 import { describe, expect, it } from 'vitest';
 import { DIESEL_CO2_KG_PER_L, DIESEL_L_PER_100KM, DIESEL_TOLL_EUR_PER_KM } from '../../data/constants';
 import { defaultScenario, jobs, rushJob, trucks } from '../../data/seedData';
 import { history } from '../../data/seedHistory';
+import { users } from '../../data/users';
 import { contextFor, initialState, reducer } from '../../state/store';
 import type { Job } from '../../types/domain';
+import { acceptance, can, SIGN_IN_ERROR, signIn } from '../auth';
 import { buildChargingSchedule } from '../charging';
 import { planSummary, weeklyReport } from '../kpis';
 import { approve, planDay, replan } from '../planner';
@@ -150,23 +152,81 @@ describe('speed (NFR-03)', () => {
   });
 });
 
+describe('sign-in and roles (US-09, FR-25–FR-27, FR-30)', () => {
+  const stefan = users.find((u) => u.role === 'dispatcher')!;
+  const claudia = users.find((u) => u.role === 'operations')!;
+
+  it('accepts a demo account, ignoring case and spaces in the email', () => {
+    const r = signIn(users, `  ${stefan.email.toUpperCase()} `, stefan.password);
+    expect(r.ok && r.user.id).toBe(stefan.id);
+  });
+
+  it('gives the same message for a wrong email and a wrong password', () => {
+    const wrongPw = signIn(users, stefan.email, 'nope');
+    const wrongEmail = signIn(users, 'nobody@voltlane.example', stefan.password);
+    expect(wrongPw).toEqual({ ok: false, error: SIGN_IN_ERROR });
+    expect(wrongEmail).toEqual(wrongPw);
+  });
+
+  it('only the dispatcher may change the plan', () => {
+    expect(can('dispatcher', 'plan')).toBe(true);
+    expect(can('operations', 'plan')).toBe(false);
+    expect(can('operations', 'view')).toBe(true);
+    expect(can(undefined, 'view')).toBe(false);
+  });
+
+  it('the app state refuses plan changes from the head of operations and from nobody', () => {
+    const asClaudia = reducer(initialState, { type: 'login', userId: claudia.id });
+    expect(asClaudia.page).toBe('report');
+    expect(reducer(asClaudia, { type: 'generate' })).toBe(asClaudia);
+    expect(reducer(initialState, { type: 'generate' })).toBe(initialState);
+    expect(reducer(asClaudia, { type: 'scenario', patch: { chargerOutage: true }, label: 'x' })).toBe(asClaudia);
+  });
+
+  it('records who approved or changed a job, and counts the acceptance share', () => {
+    let s = reducer(reducer(initialState, { type: 'login', userId: stefan.id }), { type: 'generate' });
+    s = reducer(s, { type: 'approve', jobIds: ['J-01', 'J-04', 'J-03'] });
+    s = reducer(s, { type: 'reassign', jobId: 'J-05', truckId: 'D-02' });
+    expect(s.assignments.find((a) => a.jobId === 'J-01')!.decidedBy).toBe(stefan.id);
+    expect(s.assignments.find((a) => a.jobId === 'J-05')!.decidedBy).toBe(stefan.id);
+    expect(s.assignments.find((a) => a.jobId === 'J-06')!.decidedBy).toBeUndefined();
+    const acc = acceptance(s.assignments);
+    expect(acc.accepted).toBe(3);
+    expect(acc.changed).toBe(1);
+    expect(acc.rate).toBeCloseTo(0.75);
+  });
+
+  it('keeps preferences per user and opens the chosen start screen at the next sign-in (FR-28, FR-29)', () => {
+    let s = reducer(initialState, { type: 'login', userId: stefan.id });
+    s = reducer(s, { type: 'prefs', patch: { displayName: 'Stefan K.', startPage: 'plan' } });
+    s = reducer(s, { type: 'logout' });
+    expect(s.userId).toBeNull();
+    s = reducer(s, { type: 'login', userId: stefan.id });
+    expect(s.page).toBe('plan');
+    expect(s.prefs[stefan.id].displayName).toBe('Stefan K.');
+    expect(s.prefs[claudia.id]).toBeUndefined();
+  });
+});
+
 describe('app state (NFR-07, NFR-12)', () => {
+  const signedIn = reducer(initialState, { type: 'login', userId: 'U-1' });
+
   it('a test before any plan only sets the scenario and tells the dispatcher', () => {
-    const s = reducer(initialState, { type: 'scenario', patch: { chargerOutage: true }, label: 'Public charger out of service' });
+    const s = reducer(signedIn, { type: 'scenario', patch: { chargerOutage: true }, label: 'Public charger out of service' });
     expect(s.assignments).toHaveLength(0);
     expect(s.notice).toMatch(/Generate a plan/);
   });
 
-  it('Reset demo restores the starting state', () => {
-    let s = reducer(initialState, { type: 'generate' });
+  it('Reset demo restores the starting data and keeps the user signed in', () => {
+    let s = reducer(signedIn, { type: 'generate' });
     s = reducer(s, { type: 'approve', jobIds: ['J-01'] });
     s = reducer(s, { type: 'scenario', patch: { rushOrder: true }, label: 'New order' });
     expect(s.assignments.length).toBeGreaterThan(jobs.length - 1);
-    expect(reducer(s, { type: 'reset' })).toEqual(initialState);
+    expect(reducer(s, { type: 'reset' })).toEqual(signedIn);
   });
 
   it('generating again never turns an approved job back into a proposal', () => {
-    let s = reducer(initialState, { type: 'generate' });
+    let s = reducer(signedIn, { type: 'generate' });
     s = reducer(s, { type: 'approve', jobIds: ['J-01', 'J-04'] });
     s = reducer(s, { type: 'generate' });
     expect(s.assignments.filter((a) => a.status === 'approved').map((a) => a.jobId).sort()).toEqual(['J-01', 'J-04']);

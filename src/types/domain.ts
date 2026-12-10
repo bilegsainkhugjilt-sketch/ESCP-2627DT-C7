@@ -51,6 +51,21 @@ export interface Charger {
   available: boolean;
 }
 
+/** dispatcher = plans and approves; operations = head of operations, reads the plan and the report */
+export type Role = 'dispatcher' | 'operations';
+
+/** A fictional demo account (US-09, US-10). No real people, no real passwords (NFR-14). */
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  email: string;
+  /** demo password, shown on the sign-in screen; checked in the browser only */
+  password: string;
+  depot: string;
+  workingHours: string;
+}
+
 export type AssignmentStatus = 'proposed' | 'approved' | 'overridden';
 
 export type FeasibilityReason =
@@ -80,6 +95,8 @@ export interface Assignment {
   energyKWh?: number;
   reserveAfterPercent?: number;
   breakCharge?: BreakCharge;
+  /** user id of the dispatcher who approved or changed this assignment (FR-30) */
+  decidedBy?: string;
   /** true when the dispatcher confirmed an assignment that fails the safety check (FR-13) */
   acceptedDespiteWarning?: boolean;
   /** set on proposals that replace an approved assignment after a disruption (US-07) */

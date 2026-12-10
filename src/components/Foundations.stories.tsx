@@ -1,6 +1,7 @@
 // Foundations / Tokens page (design.md §2, §4): colours with contrast, type scale, spacing.
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Navigation } from './Navigation';
+import { users } from '../data/users';
 
 const colours: [string, string][] = [
   ['--color-bg', 'App background'], ['--color-surface', 'Board, tables'], ['--color-surface-subtle', 'Table headers'],
@@ -45,7 +46,7 @@ export const Spacing: Story = {
     <div style={{ display: 'grid', gap: 8 }}>
       {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
         <div key={n} className="row"><code className="small" style={{ width: 80 }}>--space-{n}</code>
-          <div style={{ height: 12, width: `var(--space-${n})`, background: 'var(--color-surface-inverse)' }} /></div>
+          <div style={{ height: 12, width: `var(--space-${n})`, background: 'var(--color-charge)' }} /></div>
       ))}
     </div>
   ),
@@ -53,5 +54,5 @@ export const Spacing: Story = {
 
 export const SidebarNavigation: Story = {
   parameters: { layout: 'fullscreen' },
-  render: () => <div style={{ height: 480, display: 'flex' }}><Navigation current="plan" onNavigate={() => {}} /></div>,
+  render: () => <div style={{ height: 480, display: 'flex' }}><Navigation current="plan" onNavigate={() => {}} user={users[0]} displayName={users[0].name} onSignOut={() => {}} /></div>,
 };

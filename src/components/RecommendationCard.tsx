@@ -1,6 +1,7 @@
 // One decision row: job, truck, the reason, an energy bar, and actions (US-04, US-05, FR-09–FR-13).
 // The left edge repeats the board's rule: hatched = proposed, solid = approved.
 import type { Assignment, Job, Truck } from '../types/domain';
+import { userById } from '../data/users';
 import { Button, StatusBadge } from './ui';
 
 export interface CardProps {
@@ -48,6 +49,8 @@ export function RecommendationCard({ assignment: a, job, truck, distanceKm, sele
   const ink = a.status === 'proposed' ? 'pencil' : 'ink';
   const t = (job.payloadKg / 1000).toFixed(1).replace(/\.0$/, '');
   const [from, to] = [job.route.split(' → ')[0], job.route.split(' → ')[1] ?? ''];
+  const decider = userById(a.decidedBy);
+  const by = decider ? ` by ${decider.name.split(' ')[0]}` : ''; // who decided (FR-30)
 
   return (
     <article className={`decision ${selected ? 'selected' : ''}`} id={`decision-${job.id}`} aria-label={`${job.id} ${a.status}`}>
@@ -65,8 +68,8 @@ export function RecommendationCard({ assignment: a, job, truck, distanceKm, sele
       <div>
         <p className="why">{a.explanation}</p>
         <div className="flags">
-          {a.status === 'approved' && <StatusBadge tone="dark">Approved</StatusBadge>}
-          {a.status === 'overridden' && <StatusBadge tone="action">Changed by you</StatusBadge>}
+          {a.status === 'approved' && <StatusBadge tone="dark">Approved{by}</StatusBadge>}
+          {a.status === 'overridden' && <StatusBadge tone="action">Changed{by || ' by the dispatcher'}</StatusBadge>}
           {a.replaces && <StatusBadge tone="warning">Replaces an approved job</StatusBadge>}
           {a.breakCharge?.endsAfterShift && <StatusBadge tone="warning">Charging ends after the driver's shift</StatusBadge>}
           {a.acceptedDespiteWarning && <StatusBadge tone="danger">Below safety reserve</StatusBadge>}

@@ -1,6 +1,8 @@
+import { ROLE_LABEL } from '../logic/auth';
 import type { PageId } from '../state/store';
+import type { User } from '../types/domain';
 
-export const PAGES: { id: PageId; label: string; key: string }[] = [
+export const PAGES: { id: Exclude<PageId, 'profile'>; label: string; key: string }[] = [
   { id: 'fleet', label: 'Fleet', key: 'A1' },
   { id: 'jobs', label: 'Jobs', key: 'A2' },
   { id: 'plan', label: 'Daily plan', key: 'A3' },
@@ -8,8 +10,11 @@ export const PAGES: { id: PageId; label: string; key: string }[] = [
   { id: 'report', label: 'Weekly report', key: 'A5' },
 ];
 
-/** Sidebar navigation (design.md §3, product.md §4.1). Screen IDs A1–A5 are kept as tooltips. */
-export function Navigation({ current, onNavigate }: { current: PageId; onNavigate: (p: PageId) => void }) {
+/** Sidebar navigation (design.md §4, product.md §4.1). Screen IDs A1–A5 are kept as tooltips; the signed-in user opens A6 Profile. */
+export function Navigation({ current, onNavigate, user, displayName, onSignOut }: {
+  current: PageId; onNavigate: (p: PageId) => void; user: User; displayName: string; onSignOut: () => void;
+}) {
+  const initials = displayName.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   return (
     <nav className="sidebar" aria-label="Main">
       <div className="brand">
@@ -29,6 +34,13 @@ export function Navigation({ current, onNavigate }: { current: PageId; onNavigat
           </li>
         ))}
       </ul>
+      <div className="account">
+        <button className="account-chip" aria-current={current === 'profile' ? 'page' : undefined} onClick={() => onNavigate('profile')} title="Screen A6" aria-label={`Your profile: ${displayName}, ${ROLE_LABEL[user.role]}`}>
+          <span className="avatar small-avatar" aria-hidden="true">{initials}</span>
+          <span><b>{displayName}</b><span className="meta">{ROLE_LABEL[user.role]}</span></span>
+        </button>
+        <button className="account-out" onClick={onSignOut}>Sign out</button>
+      </div>
       <p className="sidebar-foot">Prototype with fictional data. No live connections.</p>
     </nav>
   );

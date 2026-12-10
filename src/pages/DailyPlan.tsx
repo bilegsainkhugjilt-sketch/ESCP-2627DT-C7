@@ -10,7 +10,7 @@ import { effectiveDistanceKm } from '../logic/range';
 import type { Action, AppState } from '../state/store';
 import type { Assignment } from '../types/domain';
 
-export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: PlanContext; dispatch: (a: Action) => void }) {
+export function DailyPlan({ state, ctx, dispatch, canEdit = true }: { state: AppState; ctx: PlanContext; dispatch: (a: Action) => void; canEdit?: boolean }) {
   const [reassigning, setReassigning] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const { assignments, scenario } = state;
@@ -33,7 +33,9 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
         <div className="empty">
           <h2>Plan today's {ctx.jobs.length} jobs across the whole fleet</h2>
           <p>VoltLane gives each job, longest first, to the electric truck that can just manage it above its safety reserve. Diesels take the rest. Nothing is final until you approve it.</p>
-          <Button variant="primary" onClick={() => dispatch({ type: 'generate' })}>Generate plan</Button>
+          {canEdit
+            ? <Button variant="primary" onClick={() => dispatch({ type: 'generate' })}>Generate plan</Button>
+            : <p><strong>Only a dispatcher can generate the plan.</strong> Sign in as the dispatcher to plan today.</p>}
         </div>
       </>
     );
@@ -49,8 +51,8 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
         truck={ctx.trucks.find((t) => t.id === a.truckId)}
         distanceKm={effectiveDistanceKm(j, ctx.scenario)}
         selected={selected === a.jobId}
-        onApprove={actions && a.truckId ? () => dispatch({ type: 'approve', jobIds: [a.jobId] }) : undefined}
-        onReassign={() => setReassigning(a.jobId)}
+        onApprove={actions && canEdit && a.truckId ? () => dispatch({ type: 'approve', jobIds: [a.jobId] }) : undefined}
+        onReassign={canEdit ? () => setReassigning(a.jobId) : undefined}
       />
     );
   };
@@ -61,15 +63,15 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
     <>
       <PageHead
         title="Daily plan"
-        sub="Check each proposal, then approve it or move the job to another truck."
-        actions={<Button variant="primary" disabled={approvable.length === 0} onClick={() => dispatch({ type: 'approve', jobIds: approvable })}>Approve all {approvable.length}</Button>}
+        sub={canEdit ? 'Check each proposal, then approve it or move the job to another truck.' : 'You can read the plan. Only a dispatcher approves or changes it.'}
+        actions={canEdit && <Button variant="primary" disabled={approvable.length === 0} onClick={() => dispatch({ type: 'approve', jobIds: approvable })}>Approve all {approvable.length}</Button>}
       />
 
       <div className="summary">
         <div className="figure"><b>{Math.round(s.electricShare * 100)}%</b><span>of today's km electric</span></div>
         <div className="figure"><b>{s.electricJobs} of {s.jobs}</b><span>jobs on electric trucks</span></div>
-        <div className="figure"><b>{s.proposed}</b><span>waiting for your decision</span></div>
-        <div className="tests row" role="group" aria-label="Test a disruption">
+        <div className="figure"><b>{s.proposed}</b><span>{canEdit ? 'waiting for your decision' : "waiting for the dispatcher's decision"}</span></div>
+        {canEdit && <div className="tests row" role="group" aria-label="Test a disruption">
           <span className="small muted">Test a disruption</span>
           <Button
             aria-pressed={scenario.delayedJobId === 'J-01'}
@@ -87,7 +89,7 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
             aria-pressed={scenario.temperatureC <= -5}
             onClick={() => dispatch({ type: 'scenario', patch: { temperatureC: scenario.temperatureC <= -5 ? 4 : -5 }, label: scenario.temperatureC <= -5 ? 'Back to 4 °C' : 'Cold day at −5 °C' })}
           >Cold day, −5 °C</Button>
-        </div>
+        </div>}
       </div>
 
       <div aria-live="polite">
@@ -102,8 +104,8 @@ export function DailyPlan({ state, ctx, dispatch }: { state: AppState; ctx: Plan
       <PlanBoard assignments={assignments} ctx={ctx} selectedJobId={selected} onSelect={select} />
 
       <section className="decisions" aria-labelledby="h-decide">
-        <h2 id="h-decide">Waiting for your decision ({proposed.length})</h2>
-        {proposed.length === 0 && <p className="empty-line">Every job is approved. Test a disruption above to see how VoltLane re-plans.</p>}
+        <h2 id="h-decide">{canEdit ? 'Waiting for your decision' : "Waiting for the dispatcher's decision"} ({proposed.length})</h2>
+        {proposed.length === 0 && <p className="empty-line">{canEdit ? 'Every job is approved. Test a disruption above to see how VoltLane re-plans.' : 'Every job is approved.'}</p>}
         {proposed.map((a) => row(a, true))}
       </section>
 

@@ -4,7 +4,7 @@ import type { Scenario } from '../types/domain';
 import { Button, StatusBadge } from './ui';
 
 /** Where and when the dispatcher is planning, active test scenarios, and Reset demo (NFR-12). */
-export function TopBar({ scenario, onReset }: { scenario: Scenario; onReset: () => void }) {
+export function TopBar({ scenario, onReset }: { scenario: Scenario; onReset?: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const events = [
     scenario.delayedJobId && `Road closure on ${scenario.delayedJobId}`,
@@ -20,7 +20,7 @@ export function TopBar({ scenario, onReset }: { scenario: Scenario; onReset: () 
         <span className="muted">{scenario.temperatureC} °C</span>
         {events.map((e) => <StatusBadge key={e} tone="warning">{e}</StatusBadge>)}
       </div>
-      {confirming ? (
+      {!onReset ? null : confirming ? (
         <div className="row" role="group" aria-label="Confirm reset">
           <span className="small">Clear all plans and tests?</span>
           <Button variant="danger" onClick={() => { onReset(); setConfirming(false); }}>Reset demo</Button>
