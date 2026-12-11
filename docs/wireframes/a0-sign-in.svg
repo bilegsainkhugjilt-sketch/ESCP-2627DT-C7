@@ -1,0 +1,43 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 800' role='img' aria-label='Wireframe A0: Sign in'>
+<title>Wireframe A0: Sign in</title>
+<rect width='1280' height='800' fill='#FFFFFF'/>
+<rect x='0' y='0' width='540' height='800' rx='0' fill='#EEF0F2' stroke='#9AA1AB' stroke-width='1.5'/>
+<text x='70' y='360' font-family='Arial, Helvetica, sans-serif' font-size='60' font-weight='700' fill='#22262B' text-anchor='start'>VoltLane</text>
+<line x1='70' y1='384' x2='420' y2='384' stroke='#22262B' stroke-width='3' stroke-dasharray='14 10'/>
+<rect x='70' y='420' width='300' height='10' rx='3' fill='#EEF0F2' stroke='none' stroke-width='1.5'/>
+<rect x='70' y='440' width='210.0' height='10' rx='3' fill='#EEF0F2' stroke='none' stroke-width='1.5'/>
+<text x='640' y='250' font-family='Arial, Helvetica, sans-serif' font-size='40' font-weight='700' fill='#22262B' text-anchor='start'>Sign in</text>
+<text x='640' y='280' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='400' fill='#6B7280' text-anchor='start'>Use your VoltLane account for Depot Dortmund.</text>
+<text x='640' y='326' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#22262B' text-anchor='start'>Email</text>
+<rect x='640' y='336' width='440' height='40' rx='4' fill='none' stroke='#9AA1AB' stroke-width='1.5'/>
+<text x='640' y='404' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#22262B' text-anchor='start'>Password</text>
+<rect x='640' y='414' width='360' height='40' rx='4' fill='none' stroke='#9AA1AB' stroke-width='1.5'/>
+<rect x='1010' y='414' width='70' height='40' rx='4' fill='#FFFFFF' stroke='#22262B' stroke-width='1.5'/>
+<text x='1045.0' y='439.0' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#22262B' text-anchor='middle'>Show</text>
+<text x='640' y='478' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='400' fill='#6B7280' text-anchor='start'>Error message appears here (one message for any wrong entry)</text>
+<rect x='640' y='494' width='440' height='44' rx='4' fill='#22262B' stroke='#22262B' stroke-width='1.5'/>
+<text x='860.0' y='521.0' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#FFFFFF' text-anchor='middle'>Sign in</text>
+<line x1='640' y1='566' x2='1080' y2='566' stroke='#9AA1AB' stroke-width='1.5'/>
+<text x='640' y='594' font-family='Arial, Helvetica, sans-serif' font-size='16' font-weight='700' fill='#22262B' text-anchor='start'>Demo accounts</text>
+<text x='640' y='614' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='400' fill='#6B7280' text-anchor='start'>Both people are fictional; checked in the browser only.</text>
+<rect x='640' y='630' width='440' height='54' rx='4' fill='none' stroke='#9AA1AB' stroke-width='1.5'/>
+<text x='656' y='652' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='700' fill='#22262B' text-anchor='start'>Stefan Keller</text>
+<rect x='760' y='639' width='130' height='18' rx='4' fill='#EEF0F2' stroke='none' stroke-width='1.5'/>
+<text x='766' y='652' font-family='Arial, Helvetica, sans-serif' font-size='11' font-weight='400' fill='#22262B' text-anchor='start'>Dispatcher</text>
+<text x='656' y='672' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='400' fill='#6B7280' text-anchor='start'>email, password</text>
+<rect x='998' y='641' width='70' height='32' rx='4' fill='#FFFFFF' stroke='#22262B' stroke-width='1.5'/>
+<text x='1033.0' y='662.0' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#22262B' text-anchor='middle'>Fill in</text>
+<rect x='640' y='694' width='440' height='54' rx='4' fill='none' stroke='#9AA1AB' stroke-width='1.5'/>
+<text x='656' y='716' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='700' fill='#22262B' text-anchor='start'>Claudia Maier</text>
+<rect x='760' y='703' width='130' height='18' rx='4' fill='#EEF0F2' stroke='none' stroke-width='1.5'/>
+<text x='766' y='716' font-family='Arial, Helvetica, sans-serif' font-size='11' font-weight='400' fill='#22262B' text-anchor='start'>Head of operations</text>
+<text x='656' y='736' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='400' fill='#6B7280' text-anchor='start'>email, password</text>
+<rect x='998' y='705' width='70' height='32' rx='4' fill='#FFFFFF' stroke='#22262B' stroke-width='1.5'/>
+<text x='1033.0' y='726.0' font-family='Arial, Helvetica, sans-serif' font-size='13' font-weight='600' fill='#22262B' text-anchor='middle'>Fill in</text>
+<circle cx='620' cy='356' r='11' fill='#22262B'/>
+<text x='620' y='360.5' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='700' fill='#FFFFFF' text-anchor='middle'>1</text>
+<circle cx='620' cy='516' r='11' fill='#22262B'/>
+<text x='620' y='520.5' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='700' fill='#FFFFFF' text-anchor='middle'>2</text>
+<circle cx='620' cy='590' r='11' fill='#22262B'/>
+<text x='620' y='594.5' font-family='Arial, Helvetica, sans-serif' font-size='12' font-weight='700' fill='#FFFFFF' text-anchor='middle'>3</text>
+</svg>

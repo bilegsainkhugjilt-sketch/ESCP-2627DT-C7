@@ -2,11 +2,11 @@
 
 **Course:** ESCP Business School, Bachelor in Management: Digital Transformation (Dr. David M. Lehmann), Berlin campus
 **Team:** Bilegsain Khugjilt · Noélie Girardot Chaffard · Minghongyu (Echo) Li · Angilbert · Yasha · Zack
-**Version:** v2, 5 Nov 2026 (claims re-checked against sources; see §8)
+**Version:** v3, 11 Dec 2026 (primary research set up, see §6; v2 re-checked every claim against its source, see §8)
 
 > **Purpose of this file:** Key insights from research that justify what VoltLane builds. Every insight links to evidence (`E-xx`), and every piece of evidence links to a source (`S-xx`). `product.md` refers back to the insight IDs (`KI-xx`).
 >
-> **Status:** Desk research only, using published secondary sources. **We have not yet interviewed dispatchers or fleet managers ourselves.** All insights are therefore **hypotheses backed by published field data and surveys**, and still need checking with real users (see §6).
+> **Status:** The insights below come from desk research with published secondary sources. They are **hypotheses backed by published field data and surveys**. Checking them with real people is the job of the primary research in §6: the method, the materials and the notes from each conversation are in [`research/`](research/). **As of this version no conversation has been recorded yet**, so nothing in this file claims to come from an interview.
 
 ---
 
@@ -145,28 +145,35 @@ Format (workshop template): **[persona] wants [action] because [need/outcome], b
 
 *Note:* with 8 e-trucks, Stefan's company is above the typical adopter today (~5 e-trucks, E-26). That is deliberate: VoltLane targets companies that are scaling up their e-truck fleets.
 
+*In the prototype:* Stefan and Claudia are the two demo accounts on the sign-in screen (product.md US-09), with the roles described here: Stefan plans and approves, Claudia reads the plan and the weekly report.
+
 *Out of scope for the prototype:* truck drivers (they receive the plan), finance/controlling.
 
 ---
 
-## 6. What we still need to validate (primary research plan)
+## 6. Primary research: checking the insights with real people
 
-| Assumption | Why it's risky | How to test (by 11 Dec) |
-|---|---|---|
-| A1: Dispatchers give e-trucks cautious jobs mainly because they don't trust the range (KI-01) | Inferred from charging data, not from asking dispatchers | 3–5 interviews with dispatchers at fleets that run e-trucks (LinkedIn, ESCP alumni, associations such as DSLV/BGL) |
-| A2: Truck makers' free tools aren't enough for fleets with 5+ e-trucks of mixed brands | If they are enough, VoltLane has no gap to fill (E-27) | Ask in interviews which tools they use and what's missing |
-| A3: Dispatchers accept suggestions if the reasons are shown (KI-03) | Evidence is one vendor case | Click-test the prototype's plan screen with 2–3 dispatchers or logistics students |
-| A4: Buyers would pay well above typical fleet-software prices (E-29) | Our pitch assumes €180 per e-truck per month | Ask heads of operations what they pay today and what saving would justify more |
+Desk research told us what fleets do on average. It cannot tell us **why a dispatcher gives an electric truck a short job**, or whether a suggestion with a reason would change that. Those questions need real conversations.
 
-**Interview guide (draft, 20 min):**
-1. Walk me through how you planned yesterday. When, with which tools, what changed during the day?
-2. How do you decide which jobs go to an electric truck? Tell me about the last time you didn't give an e-truck a job it could probably have done.
-3. When did an e-truck last come back with a lot of battery left? Or nearly run out?
-4. How do you plan charging today? Who decides, and when?
-5. Do you use the truck maker's planning tool? What does it not do for you?
-6. If software suggested a plan, what would it need to show you before you'd trust it?
+### 6.1 What we need to find out
 
----
+| Assumption | Why it's risky | How we test it | Status |
+|---|---|---|---|
+| A1: Dispatchers give e-trucks cautious jobs mainly because they don't trust the range (KI-01) | Inferred from charging data, not from asking dispatchers | Interviews with dispatchers, fleet managers and drivers at fleets that run e-trucks (questions 4–6 of the guide) | Open |
+| A2: Truck makers' free tools aren't enough for fleets with 5+ e-trucks of mixed brands | If they are enough, VoltLane has no gap to fill (E-27) | Interview question 7: which tools they use and what is missing | Open |
+| A3: Dispatchers accept suggestions if the reasons are shown (KI-03) | Evidence is one vendor case | Prototype test: ten tasks on the built prototype, thinking aloud, then a 1-to-5 trust score | Open |
+| A4: Buyers would pay well above typical fleet-software prices (E-29) | Our pitch assumes €180 per e-truck per month | Interview questions 12–13: what they pay today and how they judge whether e-trucks pay off | Open |
+
+### 6.2 Method
+
+- **Two formats.** A 20-minute interview for people who plan or drive trucks ([`research/interview-guide.md`](research/interview-guide.md)), and a 10-minute task-based test of the prototype for anyone who plans routes, shifts or deliveries ([`research/prototype-test.md`](research/prototype-test.md)).
+- **One conversation per team member**, written up the same day in [`research/interviews/`](research/interviews/) from a shared template and committed by the person who ran it.
+- **Ground rules:** we ask before taking notes, we record no surnames or contact details, quotes are word for word, and we do not write down anything that was not said. If we cannot reach a dispatcher, the file says who we did reach.
+- **What it can and cannot show.** A handful of conversations can confirm or contradict a hypothesis and give us the users' own words. It cannot give us percentages, and people recruited through our own contacts are not a sample of the industry.
+
+### 6.3 Findings
+
+Recorded in [`research/findings.md`](research/findings.md): one row per conversation, a verdict per assumption, and the change each finding caused in this file or in the product. That file is empty until the first notes are uploaded.
 
 ## 7. Corrections to our earlier pitch deck (Oct 2026)
 
@@ -177,7 +184,9 @@ Format (workshop template): **[persona] wants [action] because [need/outcome], b
 
 ---
 
-## 8. What changed in v2
+## 8. Change log
+
+### v2, 5 Nov 2026
 
 - E-13 and KI-01: "44% depth of discharge" now correctly described **per charging cycle**, not per day; the dispatcher-motive link is marked as our inference.
 - E-17 and KI-03: dispatcher resistance is now described as an **expectation from mostly non-user companies**, not measured behaviour.
@@ -186,6 +195,13 @@ Format (workshop template): **[persona] wants [action] because [need/outcome], b
 - E-04: post-2031 toll discount is a **maximum allowed by EU rules**, not a decided German rate.
 - E-08: removed the "25,000 e-trucks in 2026" figure, because the source does not make clear whether it means sales or vehicles on the road.
 - New §3.6 with evidence that **limits** our case: small fleets (E-26), truck makers' tools (E-27), competitors (E-28), software prices (E-29).
+
+### v3, 11 Dec 2026
+
+- **§6 rewritten** from a plan with a deadline into the method we actually use, with the materials and notes in `research/`. The status of each assumption is stated instead of implied.
+- **Status note at the top** now says plainly that no conversation has been recorded yet, rather than "not yet".
+- **§5** links the personas to the two demo accounts in the prototype.
+- No source, figure or insight was changed.
 
 ---
 

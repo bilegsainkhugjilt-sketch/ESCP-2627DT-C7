@@ -1,6 +1,6 @@
 // Stories for the basic components in design.md §3 — one story per state.
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, KpiTile, PowertrainTag, RangeBar, StatusBadge, truckStatusBadge } from './ui';
+import { Button, KpiTile, PowertrainTag, RangeBar, StatusBadge, truckStatusBadge, Glossary } from './ui';
 
 const meta: Meta = { title: 'Components/Basics' };
 export default meta;
@@ -59,4 +59,8 @@ export const KpiTiles: Story = {
       <KpiTile value="€ 306" label="energy cost vs diesel (est.)" />
     </div>
   ),
+};
+
+export const GlossaryNote: Story = {
+  render: () => <div style={{ maxWidth: 720 }}><Glossary /></div>,
 };

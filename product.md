@@ -2,9 +2,9 @@
 
 **Course:** ESCP Business School, Bachelor in Management: Digital Transformation (Dr. David M. Lehmann), Berlin campus
 **Team:** Bilegsain Khugjilt · Noélie Girardot Chaffard · Minghongyu (Echo) Li · Angilbert · Yasha · Zack
-**Version:** v2, 5 Nov 2026
+**Version:** v3, 11 Dec 2026 (change log at the end)
 
-> Product Requirements Document, structured on Jesse James Garrett's *Elements of User Experience*: **1 Strategy → 2 Scope → 3 Structure → 4 Skeleton.** Layer 5 (Surface: visual design) is in `design.md`; technology choices are in `architecture.md`.
+> Product Requirements Document, structured on Jesse James Garrett's *Elements of User Experience*: **1 Strategy → 2 Scope → 3 Structure → 4 Skeleton**, followed by §5, which shows where each requirement is built and checked. Layer 5 (Surface: visual design) is in `design.md`; technology choices are in `architecture.md`.
 > IDs used across files: `KI-xx` key insight and `E-xx` evidence (evidence.md) · `UN-xx` user need · `PO-xx` product objective · `US-xx` user story · `FR-xx` functional requirement · `NFR-xx` non-functional requirement · `A1…` screen.
 
 ---
@@ -115,20 +115,22 @@ Electric trucks in Europe go 11–19% further than their makers state (E-10), ye
 
 ## 2. Scope
 
-The prototype covers **8 user stories** across 5 screens. Everything runs on fictional data with no external APIs (§1.9).
+The prototype covers **10 user stories** across 7 screens (A0 Sign in, A1–A5, A6 Profile). Everything runs on fictional data with no external APIs (§1.9).
 
-### 2.1 Functional specifications
+### 2.1 User stories and functional specifications
 
 | # | User story | Functional requirements | Non-functional requirements | Screens |
 |---|---|---|---|---|
-| US-01 | As a dispatcher, I want to see each truck's battery level, predicted range and safety reserve, so I know which jobs each e-truck can safely do. *(UN-01)* | **FR-01** The system must list all trucks with brand, powertrain, weight class and status. **FR-02** For each e-truck, the system must show battery level (%), usable energy above the reserve (kWh) and predicted range (km). **FR-03** Predicted range must adjust for temperature and load. | **NFR-01** Range is always labelled as an estimate. **NFR-02** Status is shown with text and icon, never colour alone. | A1 |
+| US-01 | As a dispatcher, I want to see each truck's battery level, estimated range and safety reserve, so I know which jobs each e-truck can safely do. *(UN-01)* | **FR-01** The system must list all trucks with brand, powertrain, weight class and status. **FR-02** For each e-truck, the system must show battery level (%), usable energy above the reserve (kWh) and estimated range (km). **FR-03** Estimated range must adjust for temperature and load. **FR-22** Selecting a truck must show, in one place, its battery, usable energy, range, driver, today's jobs with their status, its charging and its use this week. **FR-23** The fleet must be shown as a depot the dispatcher can look around (3D), and every truck must also be selectable from a plain list of buttons. | **NFR-01** Range is always labelled as an estimate. **NFR-02** Status is always shown as a text label, never by colour alone. **NFR-13** The 3D depot is never the only way to reach information: with WebGL switched off, the truck buttons, detail panel and table still work, and reduced-motion settings are respected. | A1 |
 | US-02 | As a dispatcher, I want to see today's jobs with distance, load and time window, so I can judge what needs planning. *(UN-02)* | **FR-04** The system must list jobs with distance, toll-road km, payload, stops and time window. **FR-05** The dispatcher must be able to sort jobs by distance and time window. | — | A2 |
 | US-03 | As a dispatcher, I want one plan for the whole mixed fleet that puts suitable jobs on e-trucks first, so the e-trucks drive as much as they safely can. *(UN-02)* | **FR-06** The system must generate a proposed plan for all jobs with one action. **FR-07** Jobs are matched longest first to the feasible e-truck with the smallest remaining margin (architecture.md §7). **FR-08** Jobs no e-truck can do go to diesel trucks. | **NFR-03** A plan for up to 50 jobs is generated in under 2 seconds. | A3 |
 | US-04 | As a dispatcher, I want to see why each truck was suggested, so I can trust or question the plan. *(UN-03)* | **FR-09** Each proposal must show energy needed, energy available and battery reserve on arrival. **FR-10** Each job not given to an e-truck must show the reason (range, payload or availability). | **NFR-04** Explanations are one sentence in plain language, without technical jargon. | A3 |
 | US-05 | As a dispatcher, I want to approve or change any suggestion, so I stay in control of the final plan. *(UN-03)* | **FR-11** The dispatcher must be able to approve one proposal or all of them. **FR-12** The dispatcher must be able to reassign a job to another truck. **FR-13** If a reassignment is not feasible, the system must warn and ask for explicit confirmation. | **NFR-05** Proposed and approved assignments always look different. | A3 |
 | US-06 | As a dispatcher, I want charging planned in depot time and drivers' legal breaks, so charging doesn't add extra stops. *(UN-04)* | **FR-14** The system must schedule depot charging first. **FR-15** Public charging may only be planned inside a 45-minute driver break. **FR-16** The system must flag any charging that would end after the driver's shift. | **NFR-06** Break rules follow Reg. 561/2006 (45 min after 4.5 h of driving). | A4 |
-| US-07 | As a dispatcher, I want to re-plan quickly when a delivery runs late or a charger fails, so the day stays on track. *(UN-05)* | **FR-17** The dispatcher must be able to trigger a simulated delay or charger outage. **FR-18** The system must draft a revised plan that again requires approval. | **NFR-07** A re-plan never changes approved assignments without confirmation. | A3, A4 |
-| US-08 | As a head of operations, I want a weekly report on e-truck use and savings, so I can see whether the e-trucks pay off. *(UN-06)* | **FR-19** The report must show e-km driven, share of fleet km driven electric, and e-km possible vs. driven. **FR-20** The report must estimate toll saved using the rate for each truck's weight class. **FR-21** The report must compare energy cost with a diesel equivalent. | **NFR-08** All figures are labelled as estimates based on fictional data. | A5 |
+| US-07 | As a dispatcher, I want to re-plan quickly when an order is added, a route is blocked or a charger fails, so the day stays on track. *(UN-05)* | **FR-17** The dispatcher must be able to trigger a simulated disruption: a new order during the day, a road closure that adds a detour, a public-charger outage, or a cold day. **FR-18** The system must draft a revised plan that again requires approval. | **NFR-07** A re-plan never changes approved assignments without confirmation. | A3, A4 |
+| US-08 | As a head of operations, I want a weekly report on e-truck use and savings, so I can see whether the e-trucks pay off. *(UN-06)* | **FR-19** The report must show e-km driven, share of fleet km driven electric, and e-km possible vs. driven. **FR-20** The report must estimate toll saved using the rate for each truck's weight class. **FR-21** The report must compare energy cost with a diesel equivalent. **FR-24** The report must estimate the tailpipe CO₂ avoided on the electric km. | **NFR-08** All figures are labelled as estimates based on fictional data. | A5 |
+| US-09 | As a dispatcher or head of operations, I want to sign in with my own account, so I see the screens and actions that belong to my role. *(UN-03, UN-06)* | **FR-25** The system must ask for email and password before showing any screen. **FR-26** A wrong entry must give one clear message that does not say which part was wrong. **FR-27** Only a dispatcher may generate, approve, reassign, test disruptions or reset; a head of operations may read every screen and starts on the weekly report. | **NFR-14** Accounts are fictional demo accounts, checked in the browser only; no credentials are sent or stored on a server, and the demo credentials are shown on the sign-in screen. **NFR-15** The form has labelled fields, works by keyboard, and announces its error to screen readers. | A0 |
+| US-10 | As a signed-in user, I want a profile with my account, my preferences and my decisions, so the tool fits how I work and it is clear who decided what. *(UN-03)* | **FR-28** The profile must show name, role, depot and working hours, and let the user change their display name and the screen that opens after sign-in; both are saved per user. **FR-29** The user must be able to sign out from any screen; signing in again restores their preferences. **FR-30** Every approved or changed assignment must record who decided, and the profile must show the share of suggestions accepted without changes (§1.6). | — | A6, A3 |
 
 **Requirements for the whole prototype**
 - **NFR-09** No external APIs and no real data; all data comes from local seed files.
@@ -136,20 +138,25 @@ The prototype covers **8 user stories** across 5 screens. Everything runs on fic
 - **NFR-11** Keyboard-operable controls and WCAG AA contrast.
 - **NFR-12** Plans persist in the browser; a **Reset demo** button restores the seed data.
 
+Requirement IDs are stable: FR-22 to FR-30 and NFR-13 to NFR-15 were added in v3 (see the change log at the end), so they sit next to the story they belong to rather than in number order.
+
 ### 2.2 Content requirements
 
 | Content | Where | Source / owner |
 |---|---|---|
 | 7 fictional trucks (5 electric across 2 brands, 2 diesel) | A1 | `seedData.ts` |
-| 6–12 fictional jobs for one working day | A2, A3 | `seedData.ts` |
+| 8 fictional jobs for one working day, plus one new order (J-09) for the disruption test | A2, A3 | `seedData.ts` |
 | Depot and public chargers with power and price | A4 | `seedData.ts`; prices from E-22 |
 | Explanation sentences (feasible, infeasible, overridden) | A3 | Text templates in `planner.ts` |
 | One fictional past week of approved assignments | A5 | `seedHistory.ts` |
-| Toll rates and energy prices | A5 | `constants.ts`; values from E-05, E-22 |
-| Short glossary: battery level, reserve, e-km share | Tooltips | design.md |
+| Toll rates, energy prices, diesel consumption and CO₂ per litre | A5 | `constants.ts`; values from E-05, E-22; the rest are labelled assumptions |
+| 2 fictional demo accounts (dispatcher, head of operations), based on the personas in evidence.md §5 | A0, A6 | `users.ts` |
+| Role descriptions: what each role can and cannot do | A6 | `auth.ts` |
+| Short glossary: battery level, safety reserve, usable energy, estimated range, break charge, electric share, proposed / approved | Expandable note under A1, A3 and A5 | `ui.tsx` |
+| 3D truck shapes: tractor-trailer drawn in code; medium truck model from the Kenney Car Kit (CC0) | A1 | `heavyTruck.ts`, `src/assets/models/` |
 
 ### 2.3 Out of scope for the prototype
-Real maps and routing, live charger booking, login and user roles, multiple depots, driver app, billing.
+Real maps and routing, live charger booking, real authentication (single sign-on, password reset, account creation), multiple depots, driver app, billing.
 
 ## 3. Structure
 
@@ -157,30 +164,37 @@ Real maps and routing, live charger booking, login and user roles, multiple depo
 
 ```mermaid
 flowchart TD
-    A[A1 Fleet overview] --> B[A2 Today's jobs]
+    S[A0 Sign in] --> R{Role}
+    R -->|Dispatcher| A[A1 Fleet overview]
+    R -->|Head of operations| L
+    A --> T[Select a truck: detail panel]
+    A --> B[A2 Today's jobs]
     B --> C[Generate plan]
     C --> D[A3 Proposed plan with explanations]
     D --> E{Dispatcher decision}
-    E -->|Approve| F[Approved plan]
+    E -->|Approve| F[Approved plan, signed with the dispatcher's name]
     E -->|Reassign| G{Feasible?}
     G -->|Yes| F
     G -->|No| H[Warning: confirm or cancel]
     H -->|Confirm| F
     H -->|Cancel| D
     F --> I[A4 Charging schedule]
-    I --> J{Disruption? delay or charger outage}
+    I --> J{Disruption? new order, road closure, charger outage, cold day}
     J -->|Yes| K[Draft revised plan] --> E
     J -->|No| L[A5 Weekly report]
+    L --> P[A6 Profile: preferences, decisions, sign out]
+    P --> S
 ```
 
 **Key interaction rules**
-- The system **proposes**; only the dispatcher **approves** (UN-03, KI-03).
+- Nothing is visible before sign-in (FR-25). The role decides what a person may do, not what they may see (FR-27).
+- The system **proposes**; only the dispatcher **approves** (UN-03, KI-03). The head of operations can read the plan but not change it.
 - Every re-plan returns to the decision step; nothing changes silently (NFR-07).
 - An infeasible choice is allowed but never hidden: it needs explicit confirmation (FR-13).
 
 ### 3.2 Information architecture
 
-**Navigation:** a left sidebar with five items in working order: *Fleet (A1) → Jobs (A2) → Daily plan (A3) → Charging (A4) → Weekly report (A5)*. A top bar shows the date, the scenario (temperature) and the **Reset demo** button.
+**Navigation:** a left sidebar with five items in working order: *Fleet (A1) → Jobs (A2) → Daily plan (A3) → Charging (A4) → Weekly report (A5)*. Below them, an account chip with the user's name and role opens the *Profile (A6)*, with *Sign out* next to it. A top bar shows the depot, the date, the temperature, any active disruption and, for dispatchers, the **Reset demo** button.
 
 **Data model** (matches architecture.md §5):
 
@@ -190,6 +204,8 @@ erDiagram
     JOB ||--o| ASSIGNMENT : "is covered by"
     DRIVER ||--o{ ASSIGNMENT : drives
     CHARGER |o--o{ ASSIGNMENT : "charging stop"
+    USER |o--o{ ASSIGNMENT : "decides"
+    USER ||--o| PREFERENCES : has
     TRUCK {
         string id
         string brand
@@ -232,90 +248,139 @@ erDiagram
         string status
         string explanation
         number reserveAfterPercent
+        string decidedBy
+    }
+    USER {
+        string id
+        string name
+        string role
+        string email
+        string depot
+        string workingHours
+    }
+    PREFERENCES {
+        string displayName
+        string startPage
     }
 ```
 
-Each job has at most one assignment; a truck and a driver can have several per day; an assignment may include one charging stop.
+Each job has at most one assignment; a truck and a driver can have several per day; an assignment may include one charging stop. An assignment has no `decidedBy` while it is only proposed; approving or changing it records the dispatcher. Drivers are the people in the trucks; users are the people who sign in to VoltLane.
 
 ## 4. Skeleton
 
-Low-fidelity wireframes for the five screens. Visual styling (colour, type, components) is in `design.md`.
+Low-fidelity wireframes for the seven screens. They show layout and content only; visual styling (colour, type, components) is in `design.md`. The numbered dots are explained under each wireframe.
 
-**Figma wireframes (A1–A5, desktop 1440 × 900):** [VoltLane — Skeleton wireframes](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9)
+The wireframes went through two rounds:
 
-The Figma file is the visual reference; the text wireframes below describe the same screens for the coding agent.
+| Round | Where | What it shows |
+|---|---|---|
+| 1 (5 Nov) | [Figma: VoltLane — Skeleton wireframes](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9) | First layouts for A1–A5: a fleet table, plan cards, report tiles |
+| 2 (as built) | The images below, kept in [`docs/wireframes/`](docs/wireframes/) | Changes after the in-class demo and the professor's feedback: the 3D depot and truck panel on A1, the dispatch board on A3, and the new A0 Sign in and A6 Profile |
+
+Screenshots of the finished screens are in the [README](README.md#screens).
 
 ### 4.1 Navigation design
-- **Sidebar (always visible):** VoltLane logo · Fleet (A1) · Jobs (A2) · Daily plan (A3) · Charging (A4) · Weekly report (A5). The active item has a lime marker.
-- **Top bar:** today's date · scenario (temperature, active events) · **Reset demo**.
-- **Main route through the app:** A1 → A2 → A3 (core screen) → A4 → A5. Every screen is also reachable directly from the sidebar.
+- **Sign in (A0)** comes first and has no navigation.
+- **Sidebar (always visible after sign-in):** VoltLane wordmark · Fleet (A1) · Jobs (A2) · Daily plan (A3) · Charging (A4) · Weekly report (A5) · account chip (opens A6 Profile) · Sign out.
+- **Top bar:** depot · date · temperature · active disruptions · **Reset demo** (dispatcher only).
+- **Main route through the app:** A0 → A1 → A2 → A3 (core screen) → A4 → A5. Every screen is also reachable directly from the sidebar. A head of operations lands on A5.
 
 ### 4.2 Interface and information design per screen
 
+**A0 Sign in** (US-09)
+
+![Wireframe of the sign-in screen](docs/wireframes/a0-sign-in.svg)
+
+1. Email and password, each with a visible label; the password can be shown or hidden (FR-25, NFR-15).
+2. One primary action. A wrong entry shows a single message above it (FR-26).
+3. The two demo accounts with their role; *Fill in* copies the credentials into the form, so a tester never has to type them (NFR-14).
+
 **A1 Fleet overview** (US-01)
-```text
-┌──────────┬──────────────────────────────────────────────────────────────┐
-│ VoltLane │ Thu 5 Nov · 4 °C · no events                   [Reset demo]  │
-│          ├──────────────────────────────────────────────────────────────┤
-│ ▌Fleet   │ Fleet overview                       8 trucks · 5 electric   │
-│  Jobs    │ ┌──────┬────────┬──────────┬───────┬─────────────────┬──────┐│
-│  Plan    │ │Truck │ Brand  │ Type     │ Class │ Battery / range │Status││
-│  Charging│ ├──────┼────────┼──────────┼───────┼─────────────────┼──────┤│
-│  Report  │ │ E-01 │ Brand A│ ⚡Electric│ >18 t │ ████████░ 82%   │Avail.││
-│          │ │      │        │          │       │ ~255 km (±est.) │      ││
-│          │ │ E-02 │ Brand B│ ⚡Electric│7.5–12t│ ███░░░░░░ 34% ⚠ │Charg.││
-│          │ │ D-01 │ Brand A│ Diesel   │ >18 t │ —               │Avail.││
-│          │ └──────┴────────┴──────────┴───────┴─────────────────┴──────┘│
-└──────────┴──────────────────────────────────────────────────────────────┘
-```
+
+![Wireframe of the fleet overview](docs/wireframes/a1-fleet.svg)
+
+1. The depot in 3D: one truck per bay with its ID and battery level. Electric trucks are outlined and stand next to a charger; diesel trucks are grey (FR-23).
+2. Detail panel for the selected truck: battery dial, estimated range, usable energy, driver, today's jobs (proposed dashed, approved solid), charging, this week (FR-22, NFR-05).
+3. The same trucks as buttons, for keyboard users and for browsers without WebGL (NFR-13).
+4. The fleet table: every truck with battery, estimated range and usable energy above the reserve (FR-01–FR-03).
+5. Glossary.
 
 **A2 Today's jobs** (US-02)
-```text
-│ Today's jobs                     8 jobs · 612 km total    Sort: [Distance ▾] │
-│ ┌──────┬───────────────────────┬────────┬────────┬───────┬──────────────┐  │
-│ │ Job  │ Route (fictional)     │ km     │ Load   │ Stops │ Time window  │  │
-│ │ J-04 │ Dortmund → Bochum     │ 148    │ 6.2 t  │ 3     │ 07:00–11:00  │  │
-│ │ J-07 │ Dortmund → Münster    │ 182    │ 8.4 t  │ 2     │ 08:00–14:00  │  │
-│ └──────┴───────────────────────┴────────┴────────┴───────┴──────────────┘  │
-│                                                       [ Generate plan → ]   │
-```
+
+![Wireframe of the jobs list](docs/wireframes/a2-jobs.svg)
+
+1. *Generate plan* is the one primary action; it leads to A3 (FR-06). Only the dispatcher sees it (FR-27).
+2. Sort by start time, distance or payload (FR-05).
+3. Once a plan exists, each job shows its truck and whether that is proposed or approved (NFR-05).
 
 **A3 Daily plan, core screen** (US-03, US-04, US-05, US-07)
-```text
-│ Daily plan          6 of 8 jobs electric (75% of km)   [Approve all feasible]│
-│ Scenario: [Delay J-02] [Charger outage] [Cold −5 °C]                         │
-│ ┌ - - - - - - - - - - - - - - - - - - ┐ ┌──────────────────────────────────┐ │
-│   PROPOSED · J-04 → E-03 ⚡  ● Feasible  │ ✓ APPROVED · J-01 → E-01 ⚡       │ │
-│   "Needs 182 kWh, has 236 kWh above     │ Arrives with 31% left.           │ │
-│    reserve; arrives with 28% left."     └──────────────────────────────────┘ │
-│   [Approve] [Reassign…]                 ┌──────────────────────────────────┐ │
-│ └ - - - - - - - - - - - - - - - - - - ┘ │ ✕ J-07 → D-02 Diesel             │ │
-│                                         │ "Too heavy for free e-trucks      │ │
-│                                         │  (8.4 t vs 7.0 t)."              │ │
-│                                         └──────────────────────────────────┘ │
-```
-Proposed cards (dashed) and approved cards (solid, dark) are visually separate. A disruption creates new proposed cards; approved ones stay unchanged until confirmed.
+
+![Wireframe of the daily plan](docs/wireframes/a3-daily-plan.svg)
+
+1. Three figures that sum up the plan: electric share of today's km, jobs on e-trucks, decisions still open.
+2. Disruption tests: road closure, new order, charger outage, cold day (FR-17).
+3. The dispatch board: one lane per truck, jobs at their real times. Proposed jobs are dashed, approved jobs solid. On electric lanes a line traces the battery through the day against the dashed 15% reserve (FR-09, NFR-05).
+4. One row per decision with the reason in one sentence and any warning (FR-09, FR-10, NFR-04).
+5. *Approve* and *Reassign* on every open row; *Approve all* at the top (FR-11, FR-12). Approved rows show who approved them (FR-30).
+6. After a disruption, a notice says what was re-planned and that approved jobs were not changed without asking (FR-18, NFR-07).
+
+**A3 Reassign dialog** (US-05)
+
+![Wireframe of the reassign dialog](docs/wireframes/a3-reassign-dialog.svg)
+
+1. Every other truck, each with a short verdict (fits, busy, would end below the reserve).
+2. If the chosen truck is not a safe choice, a warning explains what would happen (FR-13).
+3. The button changes from *Assign* to *Assign anyway*: the dispatcher may overrule, but never by accident.
 
 **A4 Charging** (US-06)
-```text
-│ Charging schedule — Depot Dortmund (fictional)                               │
-│ 06:00     08:00     10:00     12:00     14:00     16:00     18:00            │
-│ E-01 ████ depot                          ▒▒ break charge (public, 45 min)    │
-│ E-02 ██████████ depot                                                         │
-│ E-05                      ▒▒ public, in break       ⚠ ends after shift       │
-│ Legend: ████ depot  ▒▒ public in driver break  ⚠ needs attention            │
-```
+
+![Wireframe of the charging schedule](docs/wireframes/a4-charging.svg)
+
+1. A timeline per electric truck: depot charging after the last job, public charging only inside the driver's break (FR-14, FR-15).
+2. A charge that would end after the driver's shift is tagged on the timeline (FR-16).
+3. The same warning in words, with a suggestion.
+4. Every session as a table row with energy, price and estimated cost.
 
 **A5 Weekly report** (US-08)
-```text
-│ Weekly report · week 45 (fictional data, estimates)                          │
-│ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌──────────────────┐           │
-│ │ 3,420 km   │ │ 58%        │ │ € 1,010    │ │ € 640            │           │
-│ │ electric   │ │ of fleet km│ │ toll saved │ │ energy vs diesel │           │
-│ │ +18% vs wk │ │ electric   │ │ (est.)     │ │ (est.)           │           │
-│ └────────────┘ └────────────┘ └────────────┘ └──────────────────┘           │
-│ Per truck: e-km driven vs possible                                           │
-│ E-01 ███████████████░░░  412 / 480 km                                        │
-│ E-02 ████████░░░░░░░░░░  220 / 455 km   ← under-used                          │
-```
-All report figures are illustrative examples from fictional data.
+
+![Wireframe of the weekly report](docs/wireframes/a5-weekly-report.svg)
+
+1. The week in one sentence: the electric share of all km (FR-19).
+2. Four figures: electric km, toll saved, energy cost saved, CO₂ avoided (FR-19–FR-21, FR-24).
+3. Use per e-truck, driven against possible; under-used trucks are tagged (FR-19).
+4. Electric share by day; today counts only approved jobs (NFR-08).
+5. How every figure is calculated and which assumptions it uses (NFR-08).
+
+**A6 Profile** (US-10)
+
+![Wireframe of the profile](docs/wireframes/a6-profile.svg)
+
+1. Who is signed in: name, role, depot, working hours (FR-28).
+2. Preferences: display name and the screen that opens after sign-in (FR-28).
+3. The dispatcher's decisions today and the share accepted without changes, the trust metric from §1.6 (FR-30).
+4. What this role can and cannot do (FR-27).
+5. Sign out (FR-29).
+
+## 5. Where each requirement is built and checked
+
+| Story | Requirements | Built in | Checked by |
+|---|---|---|---|
+| US-01 | FR-01–FR-03, FR-22, FR-23, NFR-01, NFR-02, NFR-13 | `pages/FleetOverview.tsx`, `components/DepotYard3D.tsx`, `components/TruckPanel.tsx`, `logic/range.ts` | `planner.test.ts` (range and reserve), `scenarios.test.ts` (cold day), Storybook *TruckPanel* |
+| US-02 | FR-04, FR-05 | `pages/Jobs.tsx` | Manual demo script (README) |
+| US-03 | FR-06–FR-08, NFR-03 | `logic/planner.ts` | `planner.test.ts`, `scenarios.test.ts` (50 jobs in under 2 s) |
+| US-04 | FR-09, FR-10, NFR-04 | `logic/planner.ts` (explanation templates), `components/RecommendationCard.tsx` | `planner.test.ts` (every assignment has an explanation), Storybook *RecommendationCard* |
+| US-05 | FR-11–FR-13, NFR-05 | `pages/DailyPlan.tsx`, `components/ReassignDialog.tsx`, `components/PlanBoard.tsx` | `planner.test.ts` (reassign warnings), Storybook *PlanBoard* |
+| US-06 | FR-14–FR-16, NFR-06 | `logic/charging.ts`, `pages/Charging.tsx` | `scenarios.test.ts` (45-minute break, depot charge, outage) |
+| US-07 | FR-17, FR-18, NFR-07 | `state/store.ts`, `logic/planner.ts` (`replan`) | `planner.test.ts`, `scenarios.test.ts` (new order, road closure) |
+| US-08 | FR-19–FR-21, FR-24, NFR-08 | `logic/kpis.ts`, `pages/WeeklyReport.tsx` | `scenarios.test.ts` (toll and CO₂ by weight class, proposals not counted) |
+| US-09 | FR-25–FR-27, NFR-14, NFR-15 | `pages/SignIn.tsx`, `logic/auth.ts`, `state/store.ts` | `scenarios.test.ts` (sign-in, roles), Storybook *Account* |
+| US-10 | FR-28–FR-30 | `pages/Profile.tsx`, `state/store.ts` | `scenarios.test.ts` (preferences, who decided, acceptance share) |
+| All | NFR-09–NFR-12 | No network code anywhere; `styles/tokens.css`; `state/store.ts` | Build runs offline; contrast table in design.md §3.2; `scenarios.test.ts` (Reset demo) |
+
+## Change log
+
+| Version | Date | What changed |
+|---|---|---|
+| v1 | 5 Nov 2026 | First PRD: Strategy, Scope (US-01–US-08), Structure, Skeleton (text wireframes, Figma round 1) |
+| v2 | 5 Nov 2026 | Corrections after a team review of the evidence and numbers |
+| v3 | 11 Dec 2026 | After the in-class demo and the professor's feedback: sign-in and roles (US-09), profile (US-10), truck detail panel and 3D depot (FR-22, FR-23, NFR-13), CO₂ in the report (FR-24), new-order disruption (FR-17), glossary; Skeleton redrawn as built (round 2); §5 added |

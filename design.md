@@ -2,11 +2,13 @@
 
 **Course:** ESCP Business School, Bachelor in Management: Digital Transformation (Dr. David M. Lehmann), Berlin campus
 **Team:** Bilegsain Khugjilt · Noélie Girardot Chaffard · Minghongyu (Echo) Li · Angilbert · Yasha · Zack
-**Version:** v4, 5 Nov 2026: "night depot" (black + neon lime, 3D depot yard on A1; contrast recalculated). v3 introduced the dispatch board, which stays.
+**Version:** v5, 11 Dec 2026: sign-in and profile screens, form components, tractor-trailers drawn in code, leftovers of the old palette removed. v4 (5 Nov) introduced the "night depot" (black + neon lime, 3D yard); v3 the dispatch board.
 
 > Design system for the VoltLane prototype: principles, tokens, components and the Storybook plan. This is Garrett's layer 5 (Surface); layers 1–4 are in `product.md`.
 >
-> **Figma wireframes:** [VoltLane — Skeleton wireframes](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9). The wireframes show the v1 layout; the shipped app follows this v4 document.
+> **Wireframes:** the as-built wireframes are in `product.md` §4 and [`docs/wireframes/`](docs/wireframes/); the first round is in [Figma](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9). Wireframes are greyscale on purpose: this document decides how they look.
+>
+> **Storybook:** run `npm run storybook`. Pictures of it are in §5.
 
 ---
 
@@ -16,11 +18,12 @@ v1 used a generic dashboard look. v3 took its layout from where dispatchers work
 
 | Idea | Where it comes from | What it does on screen |
 |---|---|---|
-| **The night depot (A1)** | The yard at the end of a shift: trucks in their bays, chargers lit | A1 opens on a 3D yard with the 7 trucks. Electric trucks are outlined in neon lime next to a lit charger; diesels are grey. Click a truck (or its button below the yard) to fly the camera to it and open its panel: battery, range, today's jobs, charging, this week |
+| **The night depot (A1)** | The yard at the end of a shift: trucks in their bays, chargers lit | A1 opens on a 3D yard with the 7 trucks, each bay turned towards the middle. Heavy trucks are tractor-trailers, medium trucks are box trucks. Electric trucks are outlined in neon lime next to a lit charger; diesels are grey. Click a truck (or its button below the yard) to fly the camera to it and open its panel: battery, range, today's jobs, charging, this week |
 | **The dispatch board (A3)** | Paper and magnetic planning boards, and Gantt views in transport software | One lane per truck with jobs at their real time windows |
 | **Pencil vs ink** | Dispatchers pencil in a plan and ink it when it is confirmed | Proposed jobs are **hatched / dashed**; approved jobs are **solid neon** (NFR-05) |
 | **Battery line** | A charge gauge drawn over time | On every electric lane a neon line traces the battery through the day against the dashed 15% reserve (KI-01) |
 | **Only electricity glows** | Charger LEDs and lit cables in a dark yard | Neon lime and its glow are reserved for electric trucks, charge and the primary action. Nothing else glows |
+| **One gate (A0)** | The gatehouse at a depot: you show who you are once, then you are in | The sign-in screen is the wordmark, one form and the two demo accounts. Nothing else, no decoration that is not also used inside |
 | **Road-sign type** | Barlow is drawn after highway signage | Clear, slightly condensed letterforms for dense data |
 
 ## 2. Design principles
@@ -91,7 +94,7 @@ Both fonts are bundled with `@fontsource/barlow` and `@fontsource/barlow-semi-co
 | `--sidebar-width` | 216 px |
 | `--content-min-width` | 1280 px (desktop-first, NFR-10) |
 
-Hatching: `--hatch-charge` (lime/white, 135°) for proposed electric jobs and charged energy; `--hatch-diesel` (grey/white) for proposed diesel jobs and unused possible km.
+Hatching: `--hatch-charge` (dim lime on the surface colour, 135°) for proposed electric jobs and charged energy; `--hatch-diesel` (grey on the surface colour) for proposed diesel jobs and unused possible km.
 
 ---
 
@@ -101,17 +104,22 @@ Hatching: `--hatch-charge` (lime/white, 135°) for proposed electric jobs and ch
 |---|---|---|---|---|
 | **PlanBoard** | Dispatch board: lanes per truck, job blocks, battery line, reserve line, charge markers | Proposed only, partly approved, after a disruption | Each block is a button with a full text label; the battery line is decorative and the same numbers appear in the decision rows | A3 |
 | **RecommendationCard** (decision row) | One job: route, truck, reason, energy bar, actions | Proposed (hatched edge), approved (solid edge), changed by you, not electric, break charge, charge ends after shift, replaces an approved job | Explanation is real text; actions are labelled buttons | A3 |
-| **EnergyBar** | Energy needed (asphalt) vs left above the reserve (lime); red if short | Fits, fits with break charge, short, diesel | `role="img"` with a text label, plus a visible caption | A3 |
+| **EnergyBar** | Energy needed (white) vs left above the reserve (lime); red if short | Fits, fits with break charge, short, diesel | `role="img"` with a text label, plus a visible caption | A3 |
 | **ReassignDialog** | Move a job to another truck; warn below the reserve | Feasible choice, below-reserve warning, disabled options with reason | `role="alertdialog"` when warning; focus kept inside; Esc closes | A3 |
-| **Button** | Actions | Primary (blue), secondary (outline), ghost, danger, pressed toggle, disabled | Native `<button>`, visible focus | All |
-| **StatusBadge** | Small rectangular tag, like a sign plate | Neutral, electric (lime), approved (asphalt), success, warning, danger, changed (blue) | Text label always present | All |
+| **Button** | Actions | Primary (neon lime with black text and a glow), secondary (outline), ghost, danger, pressed toggle, disabled | Native `<button>`, visible focus | All |
+| **StatusBadge** | Small rectangular tag, like a sign plate | Neutral, electric (lime), approved (dark grey), success, warning, danger, changed by the dispatcher (lime on a dark lime tint) | Text label always present | All |
 | **RangeBar** | Battery now and approximate range | Normal, low | `role="meter"` with min/max/now; caption as text | A1 |
 | **Charging timeline** | Depot and break charging per truck | Depot, public in break, late | Full table of the same sessions below it | A4 |
-| **Report statement + figures** | One sentence with the key share, three supporting figures, battery use per truck | Normal, under-used | Plain text; bars have `role="meter"` | A5 |
-| **DepotYard3D** | 3D night depot with the 7 trucks (Kenney Car Kit models, CC0, bundled into the app, no network) | Overview, truck selected (camera flies in, wheels turn, bay ring pulses), WebGL off (text fallback) | The canvas is a picture; every truck is also a real button in the truck picker below it, and all numbers are in the panel and table. Reduced motion: no camera flight or spinning | A1 |
+| **Report statement + figures** | One sentence with the key share, four supporting figures (km, toll, energy, CO₂), battery use per truck | Normal, under-used | Plain text; bars have `role="meter"` | A5 |
+| **DepotYard3D** | 3D night depot with the 7 trucks. Tractor-trailers are built from boxes and cylinders in code (`heavyTruck.ts`): electric ones carry a battery pack between the axles, diesel ones two tanks. The medium truck is a Kenney Car Kit model (CC0) compiled into the app. No network | Overview, truck selected (camera flies in, wheels turn, bay ring pulses), WebGL off (text fallback) | The canvas is a picture; every truck is also a real button in the truck picker below it, and all numbers are in the panel and table. Reduced motion: no camera flight or spinning | A1 |
 | **TruckPanel** | Details for one truck | Electric with plan, electric without plan, diesel, charge ends after shift | Section with heading; battery dial has `role="img"` and a text label; live region announces the change | A1 |
-| **Navigation** | Sidebar with a lane-marking wordmark | Default, active (lime edge) | `<nav>`, `aria-current="page"`, lime focus ring | All |
-| **TopBar** | Depot, date, temperature, active tests, Reset demo | Default, active disruption, reset confirmation | Reset asks for confirmation | All |
+| **Sign-in form** | Email, password with show / hide, one primary button, demo accounts with *Fill in* | Empty, filled, error | Visible labels tied to their fields; the error has `role="alert"` and is linked with `aria-describedby`; wrong fields get `aria-invalid` and a red border plus the message, never the border alone | A0 |
+| **Text field and select** | Form inputs | Default, focus (lime ring), invalid (red border and message), disabled | Label above every field; 40 px high targets | A0, A6 |
+| **Account chip and avatar** | Who is signed in: initials in a lime-outlined circle, name, role | Default, current page | A button with a full text label ("Your profile: name, role") | Sidebar, A6 |
+| **Profile panels** | Account, preferences, decisions, what the role may do | Dispatcher, head of operations, before any plan, saved | Each panel is a labelled section; "Saved" is announced politely; the can / cannot list uses words as well as ✓ and ✕ | A6 |
+| **Glossary** | Expandable list of terms | Closed, open | Native `<details>`, so it works with keyboard and screen readers | A1, A3, A5 |
+| **Navigation** | Sidebar with a lane-marking wordmark, the five screens, the account chip and Sign out | Default, active (lime edge) | `<nav>`, `aria-current="page"`, lime focus ring | All |
+| **TopBar** | Depot, date, temperature, active tests, Reset demo (dispatcher only) | Default, active disruption, reset confirmation, read-only role | Reset asks for confirmation | All |
 
 ### 4.1 Explanation text (voice)
 
@@ -120,25 +128,44 @@ Short, factual, one sentence, numbers first:
 - **Fits with break charge:** "E-03 can do this with a 45-min charge during the driver's break (+90 kWh, 12:53–13:38); it arrives with 19% left."
 - **Not electric:** "No e-truck can do this safely: it needs 445 kWh; the best available has 295 kWh above the reserve (even with a 45-min break charge). Assigned to diesel D-01."
 - **Override warning:** "E-03 would arrive below its 15% safety reserve (needs 69 kWh, has 19 kWh). Assign anyway?"
+- **Sign-in error:** "That email and password do not match a demo account. Pick one of the two accounts on this page." One message for every case, and it says what to do next.
+- **Read-only role:** "You can read the plan. Only a dispatcher approves or changes it." It says who can, instead of only "access denied".
 
 ---
 
-## 5. Storybook plan
+## 5. Storybook
+
+The design system lives in Storybook: every component state from §4 is a story, rendered with the real tokens, fonts and data.
 
 - `@storybook/react-vite` with `@storybook/addon-a11y`, which checks contrast and labels in every story.
 - `tokens.css`, `app.css` and the Barlow fonts are loaded in `.storybook/preview.ts`, so stories look exactly like the app.
-- **Foundations/Tokens:** colours, type scale, spacing, sidebar.
-- **Components:** PlanBoard, decision rows in every state, basics (buttons, badges, range bar).
-- Run: `npm run storybook`; static build: `npm run build-storybook`.
+- Run it: `npm run storybook` (opens on port 6006). Static build: `npm run build-storybook`. The GitHub workflow builds it on every commit and publishes it next to the app under `/storybook/`.
+
+| Section | Stories |
+|---|---|
+| **Foundations / Tokens** | Colours, type scale, spacing and shape, sidebar |
+| **Components / Basics** | Buttons, status badges, powertrain tags, range bar, figures |
+| **Components / PlanBoard** | Proposed only, partly approved, after a disruption |
+| **Components / RecommendationCard** | Proposed, approved, changed, not electric, break charge, late charge, replaces an approved job |
+| **Components / TruckPanel** | Electric with a plan, electric without a plan, diesel |
+| **Screens / Account** | Sign-in screen, profile for the dispatcher, profile for the head of operations, profile before any plan |
+
+![Storybook: colour tokens](docs/screenshots/storybook-tokens.png)
+
+![Storybook: a decision row; every state is a story in the list on the left](docs/screenshots/storybook-decisions.png)
+
+![Storybook: the sign-in screen as a story](docs/screenshots/storybook-sign-in.png)
 
 ---
 
 ## 6. Accessibility checklist
 
-- [x] All interactive elements usable by keyboard, with a visible focus ring (blue on light, lime on dark)
+- [x] All interactive elements usable by keyboard, with a visible lime focus ring
 - [x] Every status has a text label; hatched vs solid also works without colour
 - [x] Text contrast at least 4.5:1; controls and focus rings at least 3:1 (§3.2)
-- [x] Lime never used as text or border on white
+- [x] Neon lime is used as text only on the dark surfaces (16:1); on lime itself the text is black (17:1)
+- [x] Form fields have visible labels; errors are announced and say what to do next
+- [x] The 3D depot has a full non-3D equivalent (truck buttons, panel, table) and a message when WebGL is off
 - [x] Tables use `<th scope="col">`; the charging timeline has a table equivalent
 - [x] Dialog keeps focus inside and closes with Esc
 - [x] Motion only in response to an action; `prefers-reduced-motion` turns it off
