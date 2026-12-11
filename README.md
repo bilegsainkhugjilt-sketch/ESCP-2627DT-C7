@@ -7,6 +7,8 @@
 
 VoltLane is a prototype web app for **dispatchers at trucking companies that run diesel and electric trucks side by side**. It estimates how far each electric truck can safely go, proposes which jobs should go electric and explains why, and fits charging around the depot and drivers' legal breaks. The dispatcher always approves or changes the plan; the head of operations reads the result in a weekly report.
 
+**Open it in the browser, nothing to install:** [live prototype](https://bilegsainkhugjilt-sketch.github.io/ESCP-2627DT-C7/) · [Storybook (design system)](https://bilegsainkhugjilt-sketch.github.io/ESCP-2627DT-C7/storybook/). Both are rebuilt from this repository on every commit. Sign in with one of the [demo accounts](#demo-accounts).
+
 > **Prototype only.** All trucks, jobs, chargers, drivers, accounts and figures are fictional. The app makes **no external API calls** and uses **no real data**. The "AI" is a transparent rules engine, not a trained model. Sign-in is a demonstration with two fictional accounts, not real security.
 
 ![The fleet page: a 3D depot at night with seven trucks, one selected, and its detail panel](docs/screenshots/a1-fleet-truck-selected.png)

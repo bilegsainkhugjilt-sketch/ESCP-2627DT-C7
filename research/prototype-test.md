@@ -4,7 +4,7 @@
 
 ## Set-up
 
-- Open the prototype (see the README for the link or run it locally) and click **Reset demo** if a plan is already there.
+- Open the prototype at https://bilegsainkhugjilt-sketch.github.io/ESCP-2627DT-C7/ (or run it locally, see the README) and click **Reset demo** if a plan is already there.
 - Give the person this frame: "You are Stefan, a dispatcher. It is the evening before. Seven trucks, eight jobs for tomorrow."
 - Ask them to **think aloud**. Do not help unless they are stuck for more than a minute; note where you had to help.
 

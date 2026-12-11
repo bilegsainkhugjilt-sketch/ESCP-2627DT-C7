@@ -8,7 +8,7 @@
 >
 > **Wireframes:** the as-built wireframes are in `product.md` §4 and [`docs/wireframes/`](docs/wireframes/); the first round is in [Figma](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9). Wireframes are greyscale on purpose: this document decides how they look.
 >
-> **Storybook:** run `npm run storybook`. Pictures of it are in §5.
+> **Storybook:** [open it online](https://bilegsainkhugjilt-sketch.github.io/ESCP-2627DT-C7/storybook/) or run `npm run storybook`. Pictures of it are in §5.
 
 ---
 
