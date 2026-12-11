@@ -85,7 +85,7 @@ ESCP-2627DT-C7/
   CLAUDE.md                  # standing instructions for the coding agent
   docs/wireframes/           # Skeleton wireframes (product.md §4)
   docs/screenshots/          # screenshots of the built screens (README)
-  research/                  # interview guide, prototype test, notes from real conversations
+  research/                  # interview guide and prototype test, prepared for the next step
   .github/workflows/ci.yml   # test, build and publish on every commit
   .storybook/                # Storybook config
   src/

@@ -1,5 +1,7 @@
 # Prototype test (about 10 minutes)
 
+> Prepared, not yet carried out. See [`README.md`](README.md).
+
 **Goal:** see whether a person who has never seen VoltLane understands the suggestions and stays in control (assumption A3, user needs UN-01 to UN-06).
 
 ## Set-up
@@ -30,4 +32,4 @@
 3. "What was the most confusing moment?"
 4. "On a scale from 1 to 5, how much would you trust this plan without checking it?" Ask why.
 
-Write the answers into a copy of [`interviews/TEMPLATE.md`](interviews/TEMPLATE.md).
+Note for each task whether it was done without help and what happened, the trust score with its reason, and one thing to change in the product.

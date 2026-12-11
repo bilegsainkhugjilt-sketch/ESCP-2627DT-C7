@@ -17,7 +17,7 @@ If these files disagree, `product.md` wins for *what*, `architecture.md` wins fo
 - Sign-in uses the fictional demo accounts in `src/data/users.ts`, checked in the browser. Never add real authentication, real names or real credentials (NFR-14).
 - Role rules live in `src/logic/auth.ts` and are enforced in the reducer as well as the UI (FR-27).
 - The 3D depot must never be the only way to reach information (NFR-13), and must not load anything at run time.
-- `research/interviews/` holds notes from real conversations, written by the team member who held them. Never invent participants, quotes or notes; `research/findings.md` may only summarise notes that were uploaded.
+- Never invent research participants, interviews, quotes or findings. `research/` holds a plan only; the evidence is desk research.
 - The system only **proposes**; the dispatcher **approves**. Proposed and approved assignments must always look different (NFR-05, NFR-07).
 - Every proposal shows a one-sentence explanation (FR-09, FR-10).
 - Use the tokens in `src/styles/tokens.css`; no hard-coded colours.

@@ -1,5 +1,7 @@
 # Interview guide (about 20 minutes)
 
+> Prepared, not yet carried out. See [`README.md`](README.md).
+
 **Goal:** test the four assumptions in `evidence.md` §6 with people who plan or drive trucks.
 
 | Assumption | What we need to hear about |
@@ -56,4 +58,4 @@
 
 ## If you have no access to a dispatcher or driver
 
-Run the [prototype test](prototype-test.md) with someone who plans routes, shifts or deliveries in any field, and record it the same way.
+Run the [prototype test](prototype-test.md) with someone who plans routes, shifts or deliveries in any field.

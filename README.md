@@ -19,8 +19,8 @@ VoltLane is a prototype web app for **dispatchers at trucking companies that run
 
 | File | What it contains |
 |---|---|
-| [`evidence.md`](evidence.md) | Key insights from user research: 29 evidence items with sources, 5 key insights, personas, and the primary-research method |
-| [`research/`](research/) | Primary research with real people: interview guide, prototype test, one note file per conversation, findings |
+| [`evidence.md`](evidence.md) | Key insights from desk research: 29 evidence items with sources, 5 key insights, personas, and the assumptions still to be tested |
+| [`research/`](research/) | Prepared next step: an interview guide and a task-based prototype test (not yet carried out) |
 | [`product.md`](product.md) | Product Requirements Document: 1 Strategy · 2 Scope (10 user stories, 30 functional and 15 non-functional requirements) · 3 Structure · 4 Skeleton · 5 where each requirement is built and checked |
 | [`docs/wireframes/`](docs/wireframes/) | The Skeleton wireframes for all seven screens (shown inside product.md §4). Round 1 is in [Figma](https://www.figma.com/design/rUYDqDUAa8etl3w6t6hFu9) |
 | [`design.md`](design.md) | Design system: direction, principles, tokens with contrast check, components, Storybook, accessibility |
@@ -111,7 +111,7 @@ The app keeps the plan, the signed-in user and their preferences in the browser 
 | Maps and routing | None; routes are named, distances are given |
 | Network | None. Fonts, the 3D model and all data are bundled with the app |
 | Toll rates and energy prices | Real published values, with sources in `evidence.md` |
-| Research with real people | In `research/`; only conversations that actually took place are recorded there |
+| User research | Desk research with published sources only. No interviews or user tests were carried out; the plan for them is in `research/` |
 
 ---
 
@@ -128,7 +128,7 @@ src/
   pages/                   A0 SignIn, A1 FleetOverview, A2 Jobs, A3 DailyPlan, A4 Charging, A5 WeeklyReport, A6 Profile
   styles/                  tokens.css (from design.md) + app.css
 docs/                      wireframes and screenshots
-research/                  interview guide, prototype test, notes, findings
+research/                  interview guide and prototype test, prepared for the next step
 ```
 
 Requirement IDs from `product.md` (US-xx, FR-xx, NFR-xx) are referenced in code comments, tests and commit messages. `product.md` §5 lists, for every user story, the files that build it and the tests that check it.
@@ -160,7 +160,7 @@ These are simplifications for a demo, **not a validated range model**. Sources f
 
 ## Known limits
 
-- The interviews and prototype tests in `research/` are a small number of conversations recruited through our own contacts; they can support or contradict an insight but are not a sample of the industry.
+- The evidence is desk research. We did not interview dispatchers or test the prototype with users, so the insights are hypotheses (evidence.md §6).
 - The range and cost figures come from simple rules and labelled assumptions.
 - One depot, one day, one dispatcher at a time; nothing is shared between browsers.
 - Desktop only (1280 px and wider).
@@ -179,5 +179,5 @@ The course asks for a prototype created through agentic coding. This is how we d
 - **Briefing documents first.** `evidence.md`, `product.md`, `design.md` and `architecture.md` were drafted with Claude and checked by the team against the cited sources; `CLAUDE.md` tells the coding agent to treat them as the source of truth.
 - **Prototype:** built with **Claude Code** from those documents, in small steps. Each step is built, tested and committed with the requirement IDs it implements, so the history shows which requirement led to which code.
 - **Wireframes:** round 1 was generated in Figma through Claude's Figma connection and reviewed by the team; round 2 was redrawn to match what was built.
-- **What AI did not do:** it did not invent research participants or quotes. The notes in `research/interviews/` are written by the team member who held the conversation.
+- **What AI did not do:** it did not invent research participants, interviews or quotes. The evidence is published sources only, each one cited.
 - **Inside the app there is no AI model.** Every suggestion comes from rules that are written down in `architecture.md` §7 and tested.

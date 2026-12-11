@@ -6,7 +6,7 @@
 
 > **Purpose of this file:** Key insights from research that justify what VoltLane builds. Every insight links to evidence (`E-xx`), and every piece of evidence links to a source (`S-xx`). `product.md` refers back to the insight IDs (`KI-xx`).
 >
-> **Status:** The insights below come from desk research with published secondary sources. They are **hypotheses backed by published field data and surveys**. Checking them with real people is the job of the primary research in §6: the method, the materials and the notes from each conversation are in [`research/`](research/). **As of this version no conversation has been recorded yet**, so nothing in this file claims to come from an interview.
+> **Status:** Desk research only, using published secondary sources. **We did not interview dispatchers or fleet managers, and we did not test the prototype with users.** All insights are therefore **hypotheses backed by published field data and surveys**. §6 lists the assumptions that still need checking with real people and how we would check them.
 
 ---
 
@@ -151,29 +151,18 @@ Format (workshop template): **[persona] wants [action] because [need/outcome], b
 
 ---
 
-## 6. Primary research: checking the insights with real people
+## 6. What still needs checking with real people
 
-Desk research told us what fleets do on average. It cannot tell us **why a dispatcher gives an electric truck a short job**, or whether a suggestion with a reason would change that. Those questions need real conversations.
+Desk research told us what fleets do on average. It cannot tell us **why a dispatcher gives an electric truck a short job**, or whether a suggestion with a reason would change that. Those questions need conversations with dispatchers, which we did not hold during this project. This is the main limit of our evidence.
 
-### 6.1 What we need to find out
-
-| Assumption | Why it's risky | How we test it | Status |
+| Assumption | Why it's risky | How to test it | Status |
 |---|---|---|---|
-| A1: Dispatchers give e-trucks cautious jobs mainly because they don't trust the range (KI-01) | Inferred from charging data, not from asking dispatchers | Interviews with dispatchers, fleet managers and drivers at fleets that run e-trucks (questions 4–6 of the guide) | Open |
-| A2: Truck makers' free tools aren't enough for fleets with 5+ e-trucks of mixed brands | If they are enough, VoltLane has no gap to fill (E-27) | Interview question 7: which tools they use and what is missing | Open |
-| A3: Dispatchers accept suggestions if the reasons are shown (KI-03) | Evidence is one vendor case | Prototype test: ten tasks on the built prototype, thinking aloud, then a 1-to-5 trust score | Open |
-| A4: Buyers would pay well above typical fleet-software prices (E-29) | Our pitch assumes €180 per e-truck per month | Interview questions 12–13: what they pay today and how they judge whether e-trucks pay off | Open |
+| A1: Dispatchers give e-trucks cautious jobs mainly because they don't trust the range (KI-01) | Inferred from charging data, not from asking dispatchers | Interviews with dispatchers, fleet managers and drivers at fleets that run e-trucks | Not tested |
+| A2: Truck makers' free tools aren't enough for fleets with 5+ e-trucks of mixed brands | If they are enough, VoltLane has no gap to fill (E-27) | Ask which tools they use and what is missing | Not tested |
+| A3: Dispatchers accept suggestions if the reasons are shown (KI-03) | Evidence is one vendor case | Task-based test of the built prototype, thinking aloud, then a 1-to-5 trust score | Not tested |
+| A4: Buyers would pay well above typical fleet-software prices (E-29) | Our pitch assumes €180 per e-truck per month | Ask what they pay today and how they judge whether e-trucks pay off | Not tested |
 
-### 6.2 Method
-
-- **Two formats.** A 20-minute interview for people who plan or drive trucks ([`research/interview-guide.md`](research/interview-guide.md)), and a 10-minute task-based test of the prototype for anyone who plans routes, shifts or deliveries ([`research/prototype-test.md`](research/prototype-test.md)).
-- **One conversation per team member**, written up the same day in [`research/interviews/`](research/interviews/) from a shared template and committed by the person who ran it.
-- **Ground rules:** we ask before taking notes, we record no surnames or contact details, quotes are word for word, and we do not write down anything that was not said. If we cannot reach a dispatcher, the file says who we did reach.
-- **What it can and cannot show.** A handful of conversations can confirm or contradict a hypothesis and give us the users' own words. It cannot give us percentages, and people recruited through our own contacts are not a sample of the industry.
-
-### 6.3 Findings
-
-Recorded in [`research/findings.md`](research/findings.md): one row per conversation, a verdict per assumption, and the change each finding caused in this file or in the product. That file is empty until the first notes are uploaded.
+The materials for this step are prepared in [`research/`](research/): a 20-minute interview guide and a 10-minute prototype test whose tasks map to the user stories in `product.md`. The profile screen in the prototype already measures the figure A3 depends on: the share of suggestions a dispatcher accepts without changes.
 
 ## 7. Corrections to our earlier pitch deck (Oct 2026)
 
@@ -198,8 +187,8 @@ Recorded in [`research/findings.md`](research/findings.md): one row per conversa
 
 ### v3, 11 Dec 2026
 
-- **§6 rewritten** from a plan with a deadline into the method we actually use, with the materials and notes in `research/`. The status of each assumption is stated instead of implied.
-- **Status note at the top** now says plainly that no conversation has been recorded yet, rather than "not yet".
+- **§6 rewritten:** the dated interview plan is replaced by a plain statement that the assumptions are not yet tested, with the prepared interview guide and prototype test in `research/`.
+- **Status note at the top** says directly that no interviews or user tests were carried out.
 - **§5** links the personas to the two demo accounts in the prototype.
 - No source, figure or insight was changed.
 
